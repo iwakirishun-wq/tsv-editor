@@ -194,8 +194,7 @@
         text-align: center;
         margin-top: 2px;
         line-height: 1.2;
-        white-space: normal;
-        max-width: 70px;
+        white-space: nowrap;
       }
       .rb-btn {
         display: flex;
@@ -1745,6 +1744,25 @@
         background: #fff1f1;
       }
 
+      /* ===一時保存（前回の続き）=== */
+      #resume-dialog { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 2000; align-items: center; justify-content: center; }
+      #resume-dialog.show { display: flex; }
+      #resume-dialog .rs-content { background: var(--surface); border: 1px solid var(--border); padding: 20px 24px; width: min(400px, calc(100vw - 32px)); font-family: var(--font-ui); max-height: calc(100vh - 32px); overflow: auto; }
+      #resume-dialog h2 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+      #resume-body { font-size: 12px; margin-bottom: 14px; line-height: 1.6; }
+      #resume-body ul { list-style: none; padding: 0; margin: 0 0 6px; border: 1px solid var(--border); background: var(--surface2); }
+      #resume-body li { padding: 5px 10px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+      #resume-body li:first-child { border-top: 0; }
+      #resume-body li .rs-dirty { color: #d97706; margin-left: 6px; font-size: 11px; }
+      #resume-body .rs-when { color: var(--text-dim); font-size: 11px; }
+      .rs-btns { display: flex; flex-direction: column; gap: 6px; }
+      .rs-btns button { padding: 8px 12px; font-size: 12px; border: 1px solid var(--border); cursor: pointer; background: var(--surface2); text-align: left; }
+      .rs-btns button:hover { background: #e5e5e7; }
+      .rs-btns button.primary { background: var(--accent); color: #fff; }
+      .rs-btns button.primary:hover { opacity: .88; }
+      .rs-btns button.danger { color: #ef4444; background: transparent; border-color: #fca5a5; }
+      .rs-note { font-size: 11px; color: var(--text-dim); margin-top: 12px; line-height: 1.5; }
+
       /* ===セル折り返し=== */
       body.wrap-cells tbody td {
         white-space: pre-wrap;
@@ -2330,7 +2348,76 @@ body.vertical-headers .cmp-table thead tr:first-child th {
     grid-template-columns: 1fr;
   }
 }
-    </style>
+
+/* ===== 変更点のまとめ（2026-12-13 追加） ===== */
+.cmp-digest { margin: 8px 0; border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff; padding: 6px 10px; }
+.cmp-digest-sum { cursor: pointer; font-size: 12px; color: #57606a; }
+.cmp-digest .rpt-digest { border: none; padding: 6px 0 2px; margin: 0; background: transparent; }
+.cmp-digest .rpt-digest-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.cmp-digest .rpt-digest-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.cmp-digest .rpt-dg-item { font-size: 13px; line-height: 1.5; }
+.cmp-digest .rpt-dg-col { font-weight: 700; margin-right: 8px; }
+.cmp-digest .rpt-dg-before { color: #cf222e; background: #ffebe9; padding: 0 5px; }
+.cmp-digest .rpt-dg-arrow { margin: 0 6px; color: #57606a; }
+.cmp-digest .rpt-dg-after { color: #1a7f37; background: #dafbe1; padding: 0 5px; }
+.cmp-digest .rpt-dg-count { margin-left: 10px; font-weight: 700; color: #9a6700; background: #fff8c5; padding: 0 6px; }
+.cmp-digest .rpt-dg-samples { font-size: 11.5px; color: #57606a; }
+.cmp-digest .rpt-dg-more { font-size: 12px; color: #57606a; margin-top: 6px; }
+.cmp-digest .rpt-dg-deltas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.cmp-digest .rpt-dg-delta { font-size: 12.5px; padding: 2px 8px; border: 1px solid #d4a72c; background: #fff8c5; }
+.cmp-digest .rpt-dg-keys { font-size: 12px; margin-top: 8px; line-height: 1.6; }
+.cmp-digest .rpt-stat { font-weight: 700; padding: 2px 7px; }
+.cmp-digest .rpt-stat-add { color: #1a7f37; background: #dafbe1; }
+.cmp-digest .rpt-stat-del { color: #cf222e; background: #ffebe9; }
+    
+      /* 2026-12-22 検索欄: 件数を欄の中に出し、ほかのボタンと高さをそろえる */
+      .rb-input-btn-wrap { padding-top: 10px; gap: 3px; }
+      .rb-input-btn:has(#search-input) { width: 210px; }
+      .rb-input-btn input { min-width: 0; }
+      .rb-input-btn #search-count { flex: none; margin: 0; padding: 0; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      @media (max-width: 768px) { .rb-input-btn, .rb-input-btn input { font-size: 16px; } }
+/* SC:CSS:START */
+/* ===== 席種カラー照合（2026-12-24） ===== */
+.sc-note { display: inline-block; margin-top: 1px; padding: 0 4px; border-radius: 3px; font-size: 10px; line-height: 1.5; background: #fff; border: 1px solid #d1d5db; color: #57606a; }
+.sc-note.ng { color: #dc2626; border-color: #f1aeb5; }
+.sc-overlay[hidden] { display: none; }
+.sc-overlay .sc-dlg { display: flex; flex-direction: column; width: min(720px, calc(100vw - 24px)); max-height: min(86vh, 900px); padding: 0; border-radius: 6px; overflow: hidden; }
+.sc-overlay .sc-dlg:focus { outline: none; }
+.sc-head { display: flex; align-items: center; gap: 6px; padding: 10px 12px 8px 16px; border-bottom: 1px solid var(--border); }
+.sc-head h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 700; }
+.sc-overlay button, .sc-overlay input, .sc-overlay select, .sc-overlay textarea { font: inherit; }
+.sc-overlay button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
+.sc-overlay button:hover { background: #f0f0f1; }
+.sc-overlay button.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sc-overlay button.ic { min-width: 32px; padding: 0; border-color: transparent; background: transparent; font-size: 15px; }
+.sc-tabs { display: flex; gap: 4px; padding: 8px 16px 0; flex-wrap: wrap; }
+.sc-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sc-body { flex: 1; min-height: 0; overflow: auto; padding: 10px 16px 16px; font-size: 13px; line-height: 1.6; }
+.sc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.sc-body .sc-list { display: flex; flex-direction: column; border-top: 1px solid #ececee; }
+.sc-body .sc-it { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: none; border-bottom: 1px solid #ececee; border-radius: 0; padding: 7px 6px; }
+.sc-it .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sc-it .nm small, .sc-it .cc small { display: block; color: var(--text-dim); font-size: 11px; }
+.sc-it .cc { text-align: right; white-space: nowrap; }
+.sc-it.off .nm, .sc-it.off .cc { opacity: .45; text-decoration: line-through; }
+.sc-sw { flex: none; display: inline-block; width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0,0,0,.2); }
+.sc-tag { font-size: 11px; padding: 0 6px; border-radius: 3px; background: #eef2ee; color: #1a7f37; white-space: nowrap; }
+.sc-tag.gy { background: #eee; color: #57606a; }
+.sc-tag.rd { background: #ffebe9; color: #cf222e; }
+.sc-un { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #ececee; }
+.sc-un .sc-it { border-bottom: none; flex: 1; min-width: 0; }
+.sc-un > button:last-child:not(.sc-it) { flex: none; white-space: nowrap; }
+.sc-dim { color: var(--text-dim); font-size: 12px; }
+.sc-body label.f { display: block; margin: 8px 0; }
+.sc-body label.f > span { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 2px; }
+.sc-body label.f input, .sc-body label.f select, .sc-body textarea { width: 100%; box-sizing: border-box; min-height: 34px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px; background: #fff; color: inherit; }
+.sc-two { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 8px; align-items: end; }
+.sc-two input[type=color] { width: 44px; height: 34px; margin-bottom: 8px; padding: 2px; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
+.sc-yr input { width: 3.2em; min-height: 30px; text-align: center; border: 1px solid var(--border); border-radius: 4px; }
+.sc-msg { min-height: 1.6em; color: #9a6700; font-size: 12.5px; }
+@media (max-width: 768px) { .sc-overlay button { min-height: 40px; } .sc-overlay button.ic { min-width: 40px; } .sc-overlay input, .sc-overlay select, .sc-overlay textarea { font-size: 16px; } .sc-overlay .sc-dlg { max-height: 92vh; } }
+/* SC:CSS:END */
+</style>
   </head>
   <body>
     <div id="custom-tooltip" role="tooltip" aria-hidden="true"></div>
@@ -2374,6 +2461,10 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             <button class="rb-btn" id="btn-new-sheet" title="新しい空のシートタブを追加&#10;複数ファイルをタブで切り替えて編集できます" aria-label="新しいシートを追加">
               <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg></span>
               <span>新規シート</span>
+            </button>
+            <button class="rb-btn" id="btn-tempsave" title="一時保存&#10;保存しないで閉じても、24時間はこのブラウザで続きから開けます&#10;控えはこのブラウザの中だけ。保存すると消えます" aria-label="一時保存（前回の続き）">
+              <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 3 3 8 8 8"></polyline><polyline points="12 7 12 12 15 14"></polyline></svg></span>
+              <span>一時保存</span>
             </button>
             <button class="rb-btn" id="btn-sample-tsv" title="動作確認用のサンプルTSV（20行×7列）を新しいタブとして開きます&#10;ファイルを用意しなくても操作を試せます" aria-label="テスト用サンプルTSVを読み込む">
               <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="9" x2="9" y2="20"></line><line x1="15" y1="9" x2="15" y2="20"></line></svg></span>
@@ -2453,6 +2544,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
               <div class="rb-input-btn">
                 <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></span>
                 <input id="search-input" type="text" placeholder="検索..." title="テキスト検索 (Ctrl+F)" aria-label="セルを検索" aria-controls="search-count" aria-describedby="search-count">
+              <span id="search-count" role="status" aria-live="polite"></span>
               </div>
               <span class="rb-input-btn-label">検索</span>
             </div>
@@ -2475,7 +2567,6 @@ body.vertical-headers .cmp-table thead tr:first-child th {
               </div>
               <span class="rb-input-btn-label">行移動</span>
             </div>
-            <span id="search-count" role="status" aria-live="polite"></span>
           </div>
           <span class="rb-group-label">検索</span>
         </div>
@@ -2545,7 +2636,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         <div class="rb-group">
           <div class="rb-buttons">
             <div class="rb-btn-wrap">
-              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
+              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換・席種カラー照合&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
                 <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line><line x1="12" y1="3" x2="12" y2="21"></line><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="7.5" cy="16.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="16.5" r="1.2" fill="currentColor"></circle></svg></span>
                 <span>席種エリア&#10;マスタチェック</span>
               </button>
@@ -2558,6 +2649,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
                 <label><input type="checkbox" data-flag="boxCheck"> 区画席検査</label>
                 <label><input type="checkbox" data-flag="kanaCheck"> カナ検査</label>
                 <label><input type="checkbox" data-flag="bikoHtmlCheck"> 備考HTML変換</label>
+                <label><input type="checkbox" data-flag="seatColorCheck"> 席種カラー照合</label>
               </div>
             </div>
             <div class="rb-btn-wrap">
@@ -2571,6 +2663,10 @@ body.vertical-headers .cmp-table thead tr:first-child th {
                 <label><input type="checkbox" data-flag="sejWordLenCheck"> Word文字数チェック(50字超)</label>
               </div>
             </div>
+            <button class="rb-btn" id="btn-seat-color" title="席種ごとの表示カラーコードの表と照らします&#10;合わない行の一覧・色の決まりの追加や変更・書き出しと読み込み" aria-label="席種カラーの照合と色の決まり">
+              <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="4" width="5" height="4.5" fill="#ff6600" stroke="none"></rect><rect x="3.5" y="10" width="5" height="4.5" fill="#32CD32" stroke="none"></rect><rect x="3.5" y="16" width="5" height="4.5" fill="#0088a2" stroke="none"></rect><path d="M11.5 6.2h9M11.5 12.2h9M11.5 18.2h9"></path></svg></span>
+              <span>席種カラー&#10;照合・設定</span>
+            </button>
             <button class="rb-btn" id="btn-ikkatsu-check" title="席種一括設定TSV(23列)の設定整合チェックを表にインライン表示（切り替え）&#10;NG（赤）: マスタ未登録・席種名不一致・指定席整合・上限9+リセール可・リセール下限1321・購入限定あり+単体不可・P+他種混在&#10;注意（橙）: 上限9+SEJ可&#10;席種エリアマスタを連携すると席種名/指定席チェックも有効になります" aria-label="席種一括設定チェックの切り替え" aria-pressed="false">
               <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 12l2 2 4-4"></path></svg></span>
               <span>一括設定&#10;チェック</span>
@@ -2686,6 +2782,11 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           aria-label="テスト用のサンプルTSVを読み込む"
         >
           テスト用TSVを読み込む
+        </button>
+        <button type="button" class="btn" id="btn-drop-resume" hidden
+          style="margin-top: 6px; height: 30px; padding: 0 14px; font-size: 12px; background: var(--surface); color: var(--accent); border: 1px solid var(--accent); border-radius: 4px;"
+          title="前回、保存しないで閉じた作業を開き直します（このブラウザ内だけ・24時間で消えます）">
+          前回の続き
         </button>
       </div>
       <div id="table-container">
@@ -2846,6 +2947,16 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             変更を破棄して続ける
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- 一時保存（前回の続き）ダイアログ -->
+    <div id="resume-dialog" role="dialog" aria-modal="true" aria-labelledby="resume-title">
+      <div class="rs-content">
+        <h2 id="resume-title">前回の続き</h2>
+        <div id="resume-body"></div>
+        <div class="rs-btns" id="resume-btns"></div>
+        <p class="rs-note">保存しないで閉じた作業の控えです。このブラウザの中だけにあり、外へは送りません。保存するか、24時間たつと消えます。</p>
       </div>
     </div>
 
@@ -3094,6 +3205,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           <div class="cmp-exports">
             <button type="button" id="cmp-copy-report" class="cmp-btn cmp-btn-secondary">レポートをコピー</button>
             <button type="button" id="cmp-download-tsv" class="cmp-btn cmp-btn-secondary">差分TSVをダウンロード</button>
+            <button type="button" id="cmp-open-window" class="cmp-btn cmp-btn-secondary" title="結果を別のウィンドウで開きます。この画面を閉じても、表を編集しながら見られます">別ウィンドウで開く</button>
             <button type="button" id="cmp-download-html" class="cmp-btn cmp-btn-secondary">HTMLレポートを保存</button>
             <span id="cmp-copy-msg" class="cmp-copy-msg" hidden>コピーしました</span>
           </div>
@@ -3113,6 +3225,247 @@ body.vertical-headers .cmp-table thead tr:first-child th {
     </div>
   </div>
 </div>
+    <script>
+/* SC:CORE:START */
+/* 席種カラー: 席種エリアマスタの「表示カラーコード」を、席種ごとの決まりの表と照らす。
+   判定だけの部品（通信なし・画面の部品なし）。
+   決まりの表: SHUN 2026-12-24（もてぎ 202512〜／鈴鹿 202610〜／鈴鹿の駐車券 202608〜） */
+(function (root) {
+  "use strict";
+  // 種類ごとの表。yr = 何年の公演から見るか（席種エリアコードの年。前の公演は色の決まりが違うので見ない）
+  // 1行 = [id, 席種, カラーコード, 色の名前, 名前にある言葉, メモ]。言葉は / で「どれか」、+ で「両方」。空なら席種の名前から作る
+  var SETS = [
+    { id: "m", name: "もてぎ", since: "202512〜", yr: 26, rows: [
+      ["m01", "16-23 ZERO円パス", "#165E83", "あいいろ", "16-23", ""],
+      ["m02", "MRM観戦券(自由席)", "#000000", "くろ", "自由席", ""],
+      ["m03", "MRM S席", "#FF0000", "あか", "", ""],
+      ["m04", "MRM EX/PR/VIPスイート", "#008000", "みどり", "エグゼクティブスイート/EXスイート/プライベートスイート/PRスイート/Pスイート/VIPスイート", ""],
+      ["m05", "MRM VIPテラスプレミアム", "#ADFF2F", "きみどり", "", ""],
+      ["m06", "MRM グランデッキ", "#FF69B4", "ピンク", "", ""],
+      ["m07", "T5（ターンファイブ）デッキ", "#84a2d4", "あおふじいろ", "T5/ターンファイブ", ""],
+      ["m08", "MRM ビクトリーコーナーデッキ", "#8B4513", "こげちゃいろ", "ビクトリーコーナーデッキ/VCD", ""],
+      ["m09", "MRM 1コーナーペアシート", "#8A2BE2", "うすむらさき", "", ""],
+      ["m10", "MRM 1コーナーテラススカイデッキ", "#8A2BE2", "うすむらさき", "1コーナーテラススカイデッキ/1CTスカイデッキ", ""],
+      ["m11", "MRM ビクトリーコーナーテラス/プレミアム", "#993366", "あかむらさき", "ビクトリーコーナーテラス/VCT", ""],
+      ["m12", "MRM ビクトリーコーナーテラス(指定席券)", "#00A497", "あおみどり", "ビクトリーコーナーテラス+指定席/VCT+指定席", ""],
+      ["m13", "MRM SORAサイト、わんちゃん", "#00BFFF", "みずいろ", "SORAサイト/わんちゃん", ""],
+      ["m14", "パドックパス", "#808000", "オリーブ", "", ""],
+      ["m15", "ピットウォーク", "#00FFFF", "シアン", "", ""],
+      ["m16", "MRM V席/プレミアムA席", "#9400D3", "むらさき", "V/プレミアムA席", ""],
+      ["m17", "MRM A席", "#ff6600", "オレンジ", "", ""],
+      ["m18", "MRM B席", "#FFFF00", "きいろ", "", ""],
+      ["m19", "MRM G席", "#000080", "こんいろ", "", ""],
+      ["m20", "MRM Z席", "#FF00FF", "マゼンタ", "", ""],
+      ["m21", "MRM V字コーナー席", "#D70035", "カーマイン", "V字コーナー/VC", ""],
+      ["m22", "グリッドウォーク", "#165E83", "あいいろ", "", ""],
+      ["m23", "激感エリア", "#0000FF", "あお", "", ""]
+    ] },
+    { id: "s", name: "鈴鹿", since: "202610〜", yr: 27, rows: [
+      ["s01", "HCT観戦券(自由席)", "#000000", "くろ", "自由席", ""],
+      ["s02", "HCT V2席", "#FFFF00", "きいろ", "", ""],
+      ["s03", "HCT V2車いす", "#FFD700", "ゴールド", "V2+車いす", ""],
+      ["s04", "HCT V1席", "#FF0000", "あか", "", ""],
+      ["s05", "HCT Q2席", "#FF69B4", "ピンク", "", ""],
+      ["s06", "HCT Q1席", "#808000", "オリーブ", "", ""],
+      ["s07", "HCT A席", "#ff6600", "オレンジ", "", ""],
+      ["s08", "HCT B席", "#008000", "みどり", "", ""],
+      ["s09", "HCT R席", "#000080", "こんいろ", "", ""],
+      ["s10", "HCT S席", "#ADFF2F", "きみどり", "", ""],
+      ["s11", "HCT S-BOX", "#84a2d4", "あおふじいろ", "", ""],
+      ["s12", "HCT R-BOX", "#00BFFF", "みずいろ", "", ""],
+      ["s13", "HCT GRAN VIEW", "#00A497", "あおみどり", "GRAN VIEW/グランビュー", ""],
+      ["s14", "HCT パノラマルーム", "#0000FF", "あお", "", ""],
+      ["s15", "HCT パノラマテラス", "#a0d8ef", "そらいろ", "", ""],
+      ["s16", "HCT ホスピタリティラウンジ・テラス", "#8A2BE2", "うすむらさき", "ホスピタリティラウンジ/ホスピタリティテラス", ""],
+      ["s17", "HCT VIPスイート", "#9400D3", "むらさき", "", ""],
+      ["s18", "パドックパス", "#A40298", "さつまいも", "", ""],
+      ["s19", "ピットウォーク", "#00ff00", "ライムグリーン", "", ""],
+      ["s20", "グリッドウォーク", "#B3424A", "えんじ", "", ""],
+      ["s21", "HCT C席", "#f4a460", "サンディブラウン", "", "26/10/15 F1時に見づらいためベージュから変更"],
+      ["s22", "HCT D席", "#98514B", "あずきいろ", "", ""],
+      ["s23", "HCT E席", "#32CD32", "ライム", "", ""],
+      ["s24", "HCT G席", "#F8B400", "やまぶきいろ", "", ""],
+      ["s25", "HCT H席", "#F08080", "しゅいろ", "", ""],
+      ["s26", "HCT I席", "#8B4513", "こげちゃいろ", "", ""],
+      ["s27", "HCT M席", "#FF00FF", "マゼンタ", "", ""],
+      ["s28", "HCT O席", "#00FFFF", "シアン", "", ""],
+      ["s29", "HCT P席", "#D70035", "カーマイン", "", ""],
+      ["s30", "HCT 西エリア", "#696969", "グレー", "", ""],
+      ["s31", "HCT 金曜日券", "#A9A9A9", "はいいろ", "", ""],
+      ["s32", "HCT 木曜日券", "#d3d3d3", "ライトグレー", "", ""],
+      ["s33", "HCT パドッククラブ", "#0000FF", "あお", "パドッククラブ/Paddock Club", "2027F1 パノラマルーム未使用のため、同じ色を使用"],
+      ["s34", "HCT Ferris Wheel Lounge", "#00A497", "あおみどり", "Ferris Wheel Lounge/FWラウンジ", "2027F1 グランビュー未使用のため、同じ色を使用"]
+    ] },
+    { id: "p", name: "鈴鹿の駐車券", since: "202608〜", yr: 27, rows: [
+      ["p01", "正面駐車場 P1", "#E4780C", "みかん", "P1", ""],
+      ["p02", "正面駐車場 P3", "#0088a2", "国鉄水色", "P3", ""],
+      ["p03", "正面駐車場 P4", "#0088a2", "国鉄水色", "P4", ""],
+      ["p04", "正面駐車場 P5", "#0088a2", "国鉄水色", "P5", ""],
+      ["p05", "正面駐車場 P6(舗装・未舗装)", "#0088a2", "国鉄水色", "P6", ""],
+      ["p06", "正面駐車場 P7(舗装・未舗装)", "#0088a2", "国鉄水色", "P7", ""],
+      ["p07", "正面駐車場 P8", "#0088a2", "国鉄水色", "P8", ""],
+      ["p08", "正面駐車場 P9", "#0088a2", "国鉄水色", "P9", ""],
+      ["p09", "正面駐車場 P10", "#e6e6e6", "国鉄白色", "P10", "外部のため、色違う"],
+      ["p10", "南コース(コース・ガレージ・ピットレーン)", "#e6e6e6", "国鉄白色", "南コース", ""],
+      ["p11", "STEC", "#32CD32", "キウィ", "STEC/交通教育センター", ""],
+      ["p12", "SpoonBASE", "#e5171f", "トマト", "", ""]
+    ] }
+  ];
+
+  // ---------- 名前をそろえる ----------
+  function nk(s) {
+    return String(s == null ? "" : s).normalize("NFKC").toUpperCase()
+      .replace(/[\u3041-\u3096]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); })
+      .replace(/車椅子|車イス/g, "車イス").replace(/[‐‑–—−]/g, "-").replace(/\s+/g, " ").trim();
+  }
+  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  // マスタの名前 → 照らすための形。「F1_V2-1観戦券[T0]」の前の大会名と [ ] を外し、（○○限定）は席種ではないので外す
+  function nameForm(raw) {
+    var s = nk(raw).replace(/【[^】]*】/g, "").replace(/\[[^\]]*\]/g, " "), m = s.match(/^[^_]{1,20}_(.+)$/); if (m) s = m[1];
+    s = s.replace(/\([^()]*限定[^()]*\)/g, "").trim();
+    var v = String(raw == null ? "" : raw).normalize("NFKC").replace(/【[^】]*】/g, "").replace(/\[[^\]]*\]/g, " ").trim(), m2 = v.match(/^[^_]{1,20}_(.+)$/); if (m2) v = m2[1];
+    v = v.replace(/\([^()]*限定[^()]*\)/g, "").replace(/\s+/g, " ").trim();   // 画面に出す名前（ひらがななどは元のまま）
+    return { up: /→/.test(s), show: v, full: s, out: s.replace(/\([^()]*\)/g, " ").trim(), tight: s.replace(/ /g, "") };
+  }
+  // 決まりの席種名 → 言葉（HCT・MRM と「席・観戦券」を外す。「A/B」「A、B」は どれか）
+  function keysFrom(name) {
+    return String(name || "").normalize("NFKC").replace(/^\s*(HCT|MRM)\s*/i, "").split(/[\/、]/).map(function (x) {
+      return x.replace(/(指定席)?(観戦券|観覧券)$/, "").trim();
+    }).filter(Boolean).join("/");
+  }
+  var CODE = /^[A-Z]{1,2}\d{0,2}$/;   // A・V2・VC・P10 のような席番号の形
+  function compile(words) {
+    return String(words || "").split("/").map(function (w) {
+      return w.split("+").map(function (p) {
+        var k = nk(p), c = k.replace(/(指定)?席$/, "");
+        if (CODE.test(c)) return { n: c.length, re: new RegExp("(?:^|[^A-Z0-9・]|[^A-Z0-9]・)" + esc(c) + (/\d$/.test(c) ? "(?![0-9A-Z])" : "\\d{0,2}(?![0-9A-Z])") + "(?!-?BOX)(?!タイプ|プラン)(?!(?:-\\d+)?・[A-Z])") };
+        k = k.replace(/ /g, ""); return k ? { n: k.length, w: k } : null;
+      }).filter(Boolean);
+    }).filter(function (a) { return a.length; });
+  }
+  function hitWord(tight, w) {   // 「ピットウォーク付」「〜なし」は、その席種ではない
+    for (var i = tight.indexOf(w); i >= 0; i = tight.indexOf(w, i + 1)) if (!/^(付|ツキ|ナシ)/.test(tight.slice(i + w.length))) return true;
+    return false;
+  }
+  function score(alts, f) {
+    var best = 0, cheer = /応援席/.test(f.out);
+    alts.forEach(function (ps) {
+      var n = 0; for (var i = 0; i < ps.length; i++) { var p = ps[i]; if (p.re ? p.re.test(f.out) || (cheer && p.re.test(f.full)) : hitWord(f.tight, p.w)) n += p.n; else return; }
+      if (n > best) best = n;
+    });
+    return best;
+  }
+
+  // 大会ごとに色が分かれることのある言葉。決まりの側にこの言葉が無いのに色が違うときは、間違いと言い切らず「未反映」にする
+  var SPECIAL = ["16-23", "カメラマン", "指定区画"];
+  function special(f, rule) { var w = nk(rule.words + "/" + rule.name).replace(/ /g, ""); return SPECIAL.filter(function (x) { return f.tight.indexOf(x) >= 0 && w.indexOf(x) < 0; })[0] || ""; }
+
+  // ---------- 決まり（元の表＋本人が足した・直した分） ----------
+  // 直した分だけを d に持つ: { v:1, add:[行], edit:{id:行}, del:[id], yr:{種類:年} }。元の表が新しくなっても、本人の分はそのまま重なる
+  function empty() { return { v: 1, add: [], edit: {}, del: [], yr: {} }; }
+  function okColor(c) { return /^#[0-9a-f]{6}$/i.test(c); }
+  function normColor(c) { c = String(c == null ? "" : c).normalize("NFKC").trim(); if (/^[0-9a-f]{6}$/i.test(c)) c = "#" + c; return c; }
+  function str(x, n) { return String(x == null ? "" : x).replace(/[\t\r\n]+/g, " ").trim().slice(0, n); }
+  function cleanRule(r) {
+    if (!r || typeof r !== "object") return null; var c = normColor(r.color), nm = str(r.name, 80);
+    if (!nm || !okColor(c) || !SETS.some(function (s) { return s.id === r.set; })) return null;
+    return { id: str(r.id, 40), set: r.set, name: nm, color: c, cname: str(r.cname, 30), words: str(r.words, 200), memo: str(r.memo, 120) };
+  }
+  function clean(d) {   // 保存・読み込みの中身を確かめてから使う
+    var o = empty(); if (!d || typeof d !== "object") return o;
+    (Array.isArray(d.add) ? d.add : []).slice(0, 500).forEach(function (r, i) { r = cleanRule(r); if (r) { if (!/^u/.test(r.id)) r.id = "u" + i + "_" + r.set; o.add.push(r); } });
+    Object.keys(d.edit && typeof d.edit === "object" ? d.edit : {}).forEach(function (k) { var r = cleanRule(d.edit[k]); if (r && base(k)) { r.id = k; o.edit[k] = r; } });
+    (Array.isArray(d.del) ? d.del : []).forEach(function (k) { if (base(k)) o.del.push(String(k)); });
+    SETS.forEach(function (s) { var y = d.yr && Number(d.yr[s.id]); if (y >= 20 && y <= 99 && y !== s.yr) o.yr[s.id] = y; });
+    return o;
+  }
+  function base(id) { var f = null; SETS.forEach(function (s) { s.rows.forEach(function (r) { if (r[0] === id) f = { id: r[0], set: s.id, name: r[1], color: r[2], cname: r[3], words: r[4], memo: r[5] }; }); }); return f; }
+  function list(d, all) {   // いま使う決まり。all=true なら使わない（外した）行も off 付きで
+    d = d || empty(); var o = [];
+    SETS.forEach(function (s) {
+      d.add.forEach(function (r) { if (r.set === s.id) o.push(Object.assign({}, r, { mine: "add" })); });
+      s.rows.forEach(function (x) { var off = d.del.indexOf(x[0]) !== -1; if (off && !all) return; var b = d.edit[x[0]] || base(x[0]); o.push(Object.assign({}, b, { mine: d.edit[x[0]] ? "edit" : "", off: off })); });
+    });
+    return o;
+  }
+  function yrOf(d, set) { var s = SETS.filter(function (x) { return x.id === set; })[0]; return (d && d.yr && d.yr[set]) || s.yr; }
+
+  // ---------- 照らす ----------
+  function colsOf(headers) {
+    var h = headers.map(function (x) { return String(x == null ? "" : x).normalize("NFKC").trim(); }), ix = function () { for (var i = 0; i < arguments.length; i++) { var k = h.indexOf(arguments[i]); if (k >= 0) return k; } return -1; };
+    return { code: ix("席種エリアコード", "seat_type_area_cd"), nm: ix("席種エリア管理名", "seat_type_area_control_nm"), nm2: ix("席種エリア表示名", "seat_type_area_disp_nm"), abb: ix("表示略称", "disp_abb"), grp: ix("グループ名", "grp_nm"), park: ix("駐車券フラグ"), color: ix("表示カラーコード", "disp_color_cd"), valid: ix("有効無効フラグ", "valid_flg") };
+  }
+  function canCheck(headers) { var C = colsOf(headers); return C.color >= 0 && (C.nm >= 0 || C.nm2 >= 0) && C.code >= 0; }
+  function cell(r, i) { return i < 0 || r[i] == null ? "" : String(r[i]).trim(); }
+  function rowInfo(r, C) {
+    var code = nk(cell(r, C.code)), grp = nk(cell(r, C.grp)), m = code.match(/^[A-Z0-9]{5}([EOPUD])(\d{2})\d{3,}$/), y = m ? +m[2] : 0;
+    if (!y) { var g = grp.match(/(?:_|\()(2\d)(?=\D|$)/) || grp.match(/\D(2\d)$/); if (g) y = +g[1]; }
+    var ven = /^鈴鹿/.test(grp) ? "s" : /^モテギ/.test(grp) ? "m" : /^S/.test(code) ? "s" : /^M/.test(code) ? "m" : "", park = /^(駐車券|1)$/.test(nk(cell(r, C.park))) || !!(m && m[1] === "P");
+    return { ven: ven, park: park, yr: y, up: !!(m && m[1] === "U"), set: ven === "s" ? (park ? "p" : "s") : ven === "m" ? (park ? "" : "m") : "" };
+  }
+  function run(headers, rows, d, opt) {
+    opt = opt || {}; d = d || empty(); var C = colsOf(headers), rules = list(d).map(function (r) { return { r: r, alts: compile(r.words || keysFrom(r.name)) }; }), memo = {};
+    var res = { C: C, items: [], seen: 0, ok: 0, ng: 0, un: 0, old: 0, inv: 0, out: 0 }, info = rows.map(function (r) { return rowInfo(r, C); }), anyYr = info.some(function (x) { return x.yr; });
+    rows.forEach(function (r, ri) {
+      if (!cell(r, C.code) && !cell(r, C.nm) && !cell(r, C.nm2)) return;
+      if (!opt.inv && C.valid >= 0 && /^(無効|0)$/.test(cell(r, C.valid))) { res.inv++; return; }
+      var x = info[ri], raw = cell(r, C.nm) || cell(r, C.nm2), col = cell(r, C.color);
+      if (!x.ven || (x.ven === "m" && x.park)) { res.out++; return; }   // 会場が分からない行・もてぎの駐車券（表が無い。種別と備考で決まる）
+      if (!opt.old && anyYr && x.yr < yrOf(d, x.set)) { res.old++; return; }
+      res.seen++;
+      var k = x.set + "\u0001" + raw, hit = memo[k];
+      if (!hit) {
+        var f = nameForm(raw); hit = memo[k] = { f: f, rule: null, why: "決まりがまだ無い席種" };
+        if (x.up || f.up) hit.why = "アップグレード券は色の表に無い";
+        else {
+          var best = 0, top = []; rules.forEach(function (q) { if (q.r.set !== x.set) return; var n = score(q.alts, f); if (n && n > best) { best = n; top = [q.r]; } else if (n && n === best) top.push(q.r); });
+          var mine = top.filter(function (q) { return q.mine === "add"; }); if (mine.length) top = mine;   // 同じくらい合うときは、本人が足した決まりを使う
+          if (top.length && top.every(function (q) { return q.color.toLowerCase() === top[0].color.toLowerCase(); })) hit.rule = top[0];
+          else if (top.length) hit.why = "決まりが2つ当てはまる: " + top.slice(0, 2).map(function (q) { return q.name; }).join("、");
+        }
+      }
+      var it = { ri: ri, set: x.set, nm: raw, seat: hit.f.show || hit.f.full, color: col, rule: hit.rule, up: x.up || hit.f.up };
+      if (!hit.rule) { it.kind = "un"; it.why = hit.why; res.un++; res.items.push(it); return; }
+      if (normColor(col).toLowerCase() === hit.rule.color.toLowerCase()) { res.ok++; return; }
+      var sp = special(hit.f, hit.rule); if (sp) { it.kind = "un"; it.rule = null; it.why = "「" + sp + "」の決まりがまだ無い（" + hit.rule.name + " なら " + hit.rule.color + "）"; res.un++; res.items.push(it); return; }
+      it.kind = "ng"; it.want = hit.rule.color; it.why = hit.rule.name + " は " + hit.rule.color + (hit.rule.cname ? "（" + hit.rule.cname + "）" : ""); res.ng++; res.items.push(it);
+    });
+    return res;
+  }
+
+  // ---------- 書き出し・読み込み（TSV） ----------
+  var HEAD = ["種類", "席種", "カラーコード", "色の名前", "名前にある言葉", "メモ", "年から", "使う"];
+  function setByName(n) { n = nk(n).replace(/ /g, ""); return SETS.filter(function (s) { return nk(s.name) === n || nk(s.id) === n; })[0] || null; }
+  function toTsv(d) {
+    return [HEAD.join("\t")].concat(list(d, true).map(function (r) { var s = SETS.filter(function (x) { return x.id === r.set; })[0]; return [s.name, r.name, r.color, r.cname, r.words, r.memo, "20" + yrOf(d, r.set), r.off ? "使わない" : ""].join("\t"); })).join("\r\n") + "\r\n";
+  }
+  // 書き出したTSV、または「席種／カラーコード／色の名前／メモ」の貼り付け（set = その時に選んでいる種類）。今の決まり d に重ねた結果を返す
+  function fromText(text, set, d) {
+    d = clean(JSON.parse(JSON.stringify(d || empty()))); var L = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).map(function (l) { return l.split("\t"); }), full = L.length && nk(L[0][0]) === "種類", st = { add: 0, edit: 0, same: 0, bad: [] };
+    L.forEach(function (c, i) {
+      if (full && i === 0) return; if (c.every(function (x) { return !x.trim(); })) return;
+      var s = full ? setByName(c[0]) : { id: set }, o = full ? c.slice(1) : c, col = normColor(o[1]);
+      if (!full && !okColor(col)) { if (/#/.test(o.join("")) || (o[0] || "").trim() && !/^席種/.test(nk(o[0]))) st.bad.push(i + 1); return; }   // 見出し（席種 202512~）は飛ばす
+      var r = cleanRule({ set: s && s.id, name: o[0], color: col, cname: o[2], words: full ? o[3] : "", memo: full ? o[4] : o[3] }); if (!r) { st.bad.push(i + 1); return; }
+      if (full && /^(20)?\d{2}$/.test(nk(o[5]))) { var y = +nk(o[5]).slice(-2), b0 = SETS.filter(function (x) { return x.id === r.set; })[0]; if (y === b0.yr) delete d.yr[r.set]; else d.yr[r.set] = y; }
+      var off = full && /使ワナイ/.test(nk(o[6])), key = nk(r.name).replace(/ /g, ""), cur = list(d, true).filter(function (x) { return x.set === r.set && nk(x.name).replace(/ /g, "") === key; })[0];
+      if (!cur) { r.id = "u" + Date.now().toString(36) + i; d.add.unshift(r); st.add++; return; }
+      if (!full) { r.words = cur.words; if (!r.memo) r.memo = cur.memo; if (!r.cname) r.cname = cur.cname; }
+      var di = d.del.indexOf(cur.id), same = ["color", "cname", "words", "memo"].every(function (k) { return k === "color" ? cur[k].toLowerCase() === r[k].toLowerCase() : cur[k] === r[k]; }) && (!full || off === !!cur.off);
+      if (same) { st.same++; return; } st.edit++; setRule(d, cur.id, r); if (full && cur.mine !== "add") { if (off && di < 0) d.del.push(cur.id); if (!off && di >= 0) d.del.splice(di, 1); }
+    });
+    return { d: d, st: st, full: !!full };
+  }
+  function setRule(d, id, r) {   // 1行を直す。元の表と同じに戻ったら、直した印を消す
+    r = cleanRule(Object.assign({}, r, { id: id })); if (!r) return false; var b = base(id);
+    if (!b) { d.add = d.add.map(function (x) { return x.id === id ? r : x; }); return true; }
+    if (["name", "color", "cname", "words", "memo", "set"].every(function (k) { return b[k] === r[k]; })) delete d.edit[id]; else d.edit[id] = r;
+    return true;
+  }
+  root.SeatColor = { SETS: SETS, empty: empty, clean: clean, cleanRule: cleanRule, list: list, base: base, yrOf: yrOf, keysFrom: keysFrom, nameForm: nameForm, normColor: normColor, okColor: okColor, colsOf: colsOf, canCheck: canCheck, run: run, toTsv: toTsv, fromText: fromText, setRule: setRule, nk: nk };
+})(typeof window !== "undefined" ? window : globalThis);
+/* SC:CORE:END */
+    </script>
     <script>
       // ===== 目次（このファイル内を `// ===== 名前 =====` で検索すると各セクション先頭へジャンプできる）=====
       //   状態 / DOM / UG差額の自動検算 / セーフアクセス / 未保存管理 / タブ管理 / 初期化 / ファイル
@@ -3183,6 +3536,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         colorView: false,    // disp_color_cd をセル背景色で表示
         gateView: false,     // gate_stage_typ1 にゲート名を併記
         parkingCheck: false, // 席種エリアコード6桁目P ⇔ 駐車券フラグ1 の検査
+        seatColorCheck: false, // 表示カラーコードを席種ごとの色の表と照らす（判定は seatcolor.js）
         singleDayCheck: false, // 単日入場フラグ（複数日有効の駐車券・引換券は1、1日だけ有効なら不要）
         kanaCheck: false,    // 全角カタカナ検出（半角カナ必須フィールド用）
         boxCheck: false,     // 区画席（（〇名）席種）の設定検査
@@ -3265,16 +3619,16 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       // 検品トグル各項目のラベルと、統合ボタンが束ねている項目一覧（ドロップダウンUIと共有）
       const INSPECT_FLAG_LABELS = {
         colorView: "カラー表示", gateView: "ゲート表示", parkingCheck: "駐車券検査", singleDayCheck: "単日入場検査",
-        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換",
+        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換", seatColorCheck: "席種カラー照合",
         sejWordLenCheck: "Word文字数チェック(50字超)",
       };
       const INSPECT_GROUPS = {
-        "btn-seatmaster-check": ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck"],
+        "btn-seatmaster-check": ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck"],
         "btn-sej-check": ["kanaCheck", "sejWordLenCheck"],
       };
       // タブごとに保存・復元する検品トグル（タブ切り替えで勝手にOFFにならないようにする）。
       // spaceCheckはマスタ非依存・全列対象でデータ構造に紐づかないため全タブ共通のまま（ここには含めない）。
-      const INSPECT_TAB_FLAGS = ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "sejWordLenCheck", "ikkatsuCheck"];
+      const INSPECT_TAB_FLAGS = ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "sejWordLenCheck", "ikkatsuCheck"];
       // ===== 席種エリアマスタ「日本語ヘッダー版」(NEW席種エリアマスタ一覧_*.tsv) 対応 =====
       // 従来マスタは英語ヘッダー(seat_type_area_cd, nte …)・値は 1/0。新形式は日本語ヘッダー
       // (席種エリアコード, 備考 …)・値は「入場可能」「対象外」等の語で、先頭に「追加更新」列が付く。
@@ -3282,6 +3636,8 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       // 一箇所に集約して吸収する。保存時はヘッダー・値とも元のまま（書き換えない）。
       // ===SEAT_MASTER_CORE_START=== UI/stateに依存しない純粋ロジック（tests/seat_master_jp.test.js が抽出して検証する）
       const JP_MASTER_REQUIRED = ["席種エリアコード", "席種エリア管理名", "席種エリア表示名", "入場可能フラグ"];
+      // 日本語版マスタと判定しないための除外列（席種一括設定・価格経路スケジュールが持つ列）
+      const JP_MASTER_EXCLUDE = ["座席指定不可フラグ", "販売開始日時"];
       // 見出しの表記揺れ吸収: BOM除去 → NFKC（全角数字・全角括弧・全角英字・半角カナを統一）→ 空白(全角含む)を全部除去。
       // 例: 「席種グループ名２」「席種グループ名 2」「ゲート用公演種別1」「 備考 」も同じキーになる
       function smFoldHeader(h) {
@@ -3299,7 +3655,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       // 席種一括設定(座席指定不可フラグ列あり)・価格経路スケジュール(販売開始日時列あり)は別物なので除外する
       function smIsJpHeaders(hs) {
         const s = new Set((hs || []).map(smFoldHeader));
-        return JP_MASTER_REQUIRED.every((n) => s.has(smFoldHeader(n))) && !s.has(smFoldHeader("座席指定不可フラグ")) && !s.has(smFoldHeader("販売開始日時"));
+        return JP_MASTER_REQUIRED.every((n) => s.has(smFoldHeader(n))) && !JP_MASTER_EXCLUDE.some((n) => s.has(smFoldHeader(n)));
       }
       // 見出し → 英語キー。isJp=false（従来の英語見出し・他種TSV）は前後空白とBOMを落とすだけ
       function smHdrKey(h, alias, isJp) {
@@ -3419,6 +3775,54 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         return /[ァ-ヶー]/.test(String(v ?? ""));
       }
       // ===SEAT_MASTER_CORE_END===
+      // ===== マスタ列定義の集約（恒久化） =====
+      // マスタTSVの必須列・任意列・候補列は、この表と SEAT_MASTER_CORE 内の
+      // JP_MASTER_REQUIRED / JP_MASTER_EXCLUDE、DEFAULT_HEADER_DICT（日本語見出しの辞書）
+      // だけで定義する。読み込みは列名ベース照合のため、定義に無い列が増えても壊れない
+      // （連携に使わない列としてステータスに表示される）。新しい列を連携に使う場合は
+      // この表か辞書への追記だけで追従できる。
+      const MASTER_COLUMN_DEFS = {
+        // 席種エリアマスタ（loadSejMasterFile）: 照合は smHdrKey 正規化後の英語キー
+        sej: {
+          required: ["seat_type_area_cd"],
+          groupCandidates: ["grp_nm", "seat_type_grp_nm1", "seat_type_grp_nm2", "group_nm"],
+        },
+        // 価格経路スケジュールマスタ（loadPriceMasterFile）: 照合は見出し文字列そのまま
+        price: {
+          code: ["席種エリアコード", "seat_type_area_cd"], // どちらか1列が必須
+          price: ["当日価格", "前売価格"], // どちらか1列が必須
+          optional: ["会員ランク名", "販売経路区分"], // 無くても読み込む
+        },
+        // 日本語ヘッダー版マスタの判定（smIsJpHeaders）: 実体は SEAT_MASTER_CORE 内の定数
+        jpMaster: { required: JP_MASTER_REQUIRED, exclude: JP_MASTER_EXCLUDE },
+      };
+      // 見出しリストの中で重複している名前を返す（重複列は後ろの値で上書きされるため警告用）
+      function findDuplicateHeaders(names) {
+        const seen = new Set(), dup = new Set();
+        for (const n of names || []) {
+          if (seen.has(n)) dup.add(n);
+          else seen.add(n);
+        }
+        return [...dup];
+      }
+      // 定義に無い列（連携に使わない列）を元の見出し名で返す。keys は照合済みキー、known は既知キーの集合
+      function unknownMasterColumns(headers, keys, known) {
+        const out = [];
+        (headers || []).forEach((h, i) => {
+          if (!known.has(keys[i]) && !out.includes(h)) out.push(h);
+        });
+        return out;
+      }
+      // ステータス末尾に付ける注記（重複ヘッダー警告・連携に使わない列）。どちらも無ければ空文字
+      function masterColumnNotes(dupNames, unknownNames) {
+        const notes = [];
+        if (dupNames && dupNames.length) notes.push(`⚠ 重複ヘッダー: ${dupNames.join(", ")}（後ろの列の値が使われます）`);
+        if (unknownNames && unknownNames.length) {
+          const shown = unknownNames.slice(0, 10);
+          notes.push(`連携に使わない列: ${shown.join(", ")}${unknownNames.length > shown.length ? ` …他${unknownNames.length - shown.length}列` : ""}`);
+        }
+        return notes.length ? " / " + notes.join(" / ") : "";
+      }
       const _normHdr = (h) => String(h ?? "").replace(/^﻿/, "").trim();
       let _jpAliasMap = null;
       function _jpAlias() {
@@ -3494,6 +3898,10 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             return "席種名列がありません";
           }
         }
+        if (key === "seatColorCheck") {
+          const why = window.SeatColorUI && window.SeatColorUI.reason();
+          if (why) return why;
+        }
         if (key === "bikoHtmlCheck") {
           // 席種エリアマスタ等の自データnte列をHTML表示する機能。SEJのword列は sejWordLenCheck（文字数）が担当
           if (!_hasHeader("nte")) return "備考列(nte)がありません";
@@ -3518,7 +3926,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           const reason = _inspectFlagPrecondition(k);
           if (reason) { skipped.push(`${INSPECT_FLAG_LABELS[k] || k}（${reason}）`); continue; }
           state[k] = true;
-          if (k !== "colorView" && k !== "bikoHtmlCheck" && k !== "sejWordLenCheck") needAutoFit = true;
+          if (k !== "colorView" && k !== "bikoHtmlCheck" && k !== "seatColorCheck" && k !== "sejWordLenCheck") needAutoFit = true;
         }
         // 備考HTML変換ON時は読みやすさのため折り返し表示も自動で有効化する（既存仕様を維持）
         if (state.bikoHtmlCheck && !state.wrapCells) {
@@ -3536,6 +3944,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         syncInspectUI();
         let msg = `${label}: ${nowAllOn ? "ON" : nowAnyOn ? "一部ON" : "OFF"}`;
         if (skipped.length) msg += `（スキップ: ${skipped.join("・")}）`;
+        if (keys.includes("seatColorCheck") && state.seatColorCheck) msg += ` / ${window.SeatColorUI.summary()}`;
         setStatus(msg);
       }
       // 個別項目を1つだけON/OFFする（統合ボタンのドロップダウン用）。kanaCheckは
@@ -3550,7 +3959,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           }
         }
         state[key] = on;
-        if (on && key !== "colorView" && key !== "bikoHtmlCheck" && key !== "sejWordLenCheck") { autoFitAllColumnsQuiet(); renderHeader(); }
+        if (on && key !== "colorView" && key !== "bikoHtmlCheck" && key !== "seatColorCheck" && key !== "sejWordLenCheck") { autoFitAllColumnsQuiet(); renderHeader(); }
         if (on && key === "bikoHtmlCheck" && !state.wrapCells) {
           state.wrapCells = true;
           state.wrapRows.clear();
@@ -3560,7 +3969,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         }
         state.forceRender = true;
         renderBody();
-        setStatus(`${INSPECT_FLAG_LABELS[key] || key}: ${on ? "ON" : "OFF"}`);
+        setStatus(key === "seatColorCheck" && on ? window.SeatColorUI.summary() : `${INSPECT_FLAG_LABELS[key] || key}: ${on ? "ON" : "OFF"}`);
         syncInspectUI();
       }
       // ドロップダウンのチェックボックス・統合ボタンのON/OFF表示を、実際のstateの値に同期する
@@ -7068,6 +7477,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           delete state.tabs[state.activeTab]._isBlankSheet;
           renderTabBar();
         }
+        bkTouch();
       }
       function markClean() {
         state.dirty = false;
@@ -7078,7 +7488,207 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           state.tabs[state.activeTab].dirty = false;
           renderTabBar();
         }
+        bkTouch();
       }
+
+      // ===== 一時保存（前回の続き） =====
+      // 未保存の変更があるあいだだけ、開いているタブの中身をこのブラウザの IndexedDB に控える。
+      // 外へは送らない。保存して未保存が無くなる・タブを閉じる・「新しく開く」「今すぐ消す」・24時間たつ で消える。
+      const BK_TTL = 24 * 60 * 60 * 1000;
+      const BK = { db: null, ok: true, timer: null, decided: true, pending: null, at: 0, restoring: false };
+      function bkDb() {
+        if (BK.db || !BK.ok) return Promise.resolve(BK.db);
+        return new Promise((res) => {
+          try {
+            const rq = indexedDB.open("tsvEditorTemp", 1);
+            rq.onupgradeneeded = () => { try { rq.result.createObjectStore("kv"); } catch (e) {} };
+            rq.onsuccess = () => { BK.db = rq.result; res(BK.db); };
+            rq.onerror = () => { BK.ok = false; res(null); };
+            rq.onblocked = () => { BK.ok = false; res(null); };
+          } catch (e) { BK.ok = false; res(null); }
+        });
+      }
+      async function bkReq(mode, fn) {
+        const db = await bkDb();
+        if (!db) return undefined;
+        return new Promise((res) => {
+          try {
+            const tx = db.transaction("kv", mode);
+            const rq = fn(tx.objectStore("kv"));
+            tx.oncomplete = () => res(rq ? rq.result : true);
+            tx.onerror = tx.onabort = () => res(undefined);
+          } catch (e) { res(undefined); }
+        });
+      }
+      const bkGet = () => bkReq("readonly", (st) => st.get("session"));
+      const bkPut = (v) => bkReq("readwrite", (st) => st.put(v, "session"));
+      const bkDel = () => bkReq("readwrite", (st) => st.delete("session"));
+      function bkSnapshot() {
+        if (!state.tabs.length) return null;
+        const act = state.activeTab;
+        const isDirty = (t, i) => (i === act ? !!state.dirty : !!t.dirty);
+        if (!state.tabs.some(isDirty)) return null;
+        const tabs = state.tabs.map((t, i) => {
+          const on = i === act;
+          let text;
+          if (on) text = buildFileContent({ allRows: true });
+          else if (t.data) text = buildFileContent({ allRows: true, src: t });
+          else text = t._rawText != null ? t._rawText : "";
+          const dirty = isDirty(t, i);
+          return {
+            name: (on ? state.fileName : t.fileName) || "無題",
+            text,
+            dirty,
+            encoding: (on ? state.encoding : t.encoding) || "utf8",
+            headerMode: (on ? state.headerMode : t.headerMode) || "firstRow",
+            orig: dirty && typeof t._initialRawText === "string" ? t._initialRawText : null,
+          };
+        });
+        return { v: 1, at: Date.now(), cur: state.activeTab, tabs };
+      }
+      function bkFlush() {
+        if (BK.restoring) return;
+        clearTimeout(BK.timer); BK.timer = null;
+        let snap = null;
+        try { snap = bkSnapshot(); } catch (e) { console.warn("一時保存できませんでした:", e); return; }
+        if (!BK.decided) {
+          if (!snap) return; // 前回の控えは、新しい作業が始まるまで残す
+          BK.decided = true; BK.pending = null; bkShowResumeBtn(false);
+        }
+        if (snap) { BK.at = snap.at; bkPut(snap); }
+        else if (BK.at) { BK.at = 0; bkDel(); }
+      }
+      function bkTouch() {
+        if (BK.restoring || !BK.ok) return;
+        clearTimeout(BK.timer);
+        BK.timer = setTimeout(bkFlush, 1500);
+      }
+      function bkShowResumeBtn(on) {
+        const b = $("btn-drop-resume");
+        if (b) b.hidden = !on;
+      }
+      function bkStamp(at) {
+        const d = new Date(at + BK_TTL);
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+      let _bkLastFocus = null;
+      function bkDialog(bodyHtml, buttons) {
+        const dlg = $("resume-dialog");
+        $("resume-body").innerHTML = bodyHtml;
+        const box = $("resume-btns");
+        box.innerHTML = "";
+        for (const b of buttons) {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.textContent = b.label;
+          if (b.cls) el.className = b.cls;
+          el.onclick = () => { bkCloseDialog(); b.run && b.run(); };
+          box.appendChild(el);
+        }
+        _bkLastFocus = document.activeElement;
+        dlg.classList.add("show");
+        trapFocus(dlg);
+        const first = box.querySelector("button");
+        if (first) first.focus();
+      }
+      function bkCloseDialog() {
+        const dlg = $("resume-dialog");
+        if (!dlg.classList.contains("show")) return;
+        releaseFocus(dlg);
+        dlg.classList.remove("show");
+        if (_bkLastFocus && _bkLastFocus.focus) { try { _bkLastFocus.focus(); } catch (e) {} }
+      }
+      function bkFileList(snap) {
+        return "<ul>" + snap.tabs.map((t) =>
+          `<li>${escHtml(t.name)}${t.dirty ? '<span class="rs-dirty">● 未保存の変更</span>' : ""}</li>`).join("") + "</ul>";
+      }
+      function bkOpenResume() {
+        const snap = BK.pending;
+        if (!snap) return bkOpenInfo();
+        bkDialog(bkFileList(snap) + `<div class="rs-when">${bkStamp(snap.at)} まで</div>`, [
+          { label: "続きから開く", cls: "primary", run: bkResume },
+          { label: "新しく開く（控えを消す）", cls: "danger", run: bkDiscardPending },
+          { label: "あとで決める", run: null },
+        ]);
+      }
+      function bkOpenInfo() {
+        if (BK.pending) return bkOpenResume();
+        if (!BK.ok) {
+          bkDialog("この環境では一時保存が使えません。", [{ label: "閉じる", run: null }]);
+          return;
+        }
+        if (BK.timer) bkFlush();
+        if (BK.at) {
+          bkDialog(`控えあり（${bkStamp(BK.at)} まで）`, [
+            { label: "閉じる", cls: "primary", run: null },
+            { label: "今すぐ消す", cls: "danger", run: () => { BK.at = 0; bkDel(); setStatus("一時保存の控えを消しました"); } },
+          ]);
+        } else {
+          bkDialog("控えはありません。<br>未保存の変更があると、自動で控えます。", [{ label: "閉じる", run: null }]);
+        }
+      }
+      function bkDiscardPending() {
+        BK.pending = null; BK.decided = true; BK.at = 0;
+        bkShowResumeBtn(false);
+        bkDel();
+        bkFlush(); // 今開いている作業に未保存があれば、それを新しい控えにする
+        setStatus("前回の控えを消しました");
+      }
+      function bkResume() {
+        const snap = BK.pending;
+        if (!snap) return;
+        BK.pending = null; BK.decided = true; BK.restoring = true;
+        bkShowResumeBtn(false);
+        try {
+          for (const t of snap.tabs) {
+            loadTextAsFile(t.text, t.name);
+            const tab = state.tabs[state.activeTab];
+            state.encoding = t.encoding || "utf8";
+            if (tab) {
+              tab.encoding = state.encoding;
+              if (t.orig != null) tab._initialRawText = t.orig;
+            }
+            if (t.headerMode === "numbered" && state.headerMode !== "numbered") toggleHeaderMode();
+            if (t.dirty) markDirty();
+            else markClean();
+          }
+          const cur = Math.min(Math.max(0, snap.cur | 0), state.tabs.length - 1);
+          if (cur >= 0 && cur !== state.activeTab) switchTab(cur);
+          state.undoStack = []; state.redoStack = [];
+          if (typeof updateEncodingStatus === "function") updateEncodingStatus();
+        } catch (e) {
+          console.error("前回の続きを開けませんでした:", e);
+          setStatus("前回の続きを開けませんでした");
+        } finally {
+          BK.restoring = false;
+        }
+        bkFlush();
+        setStatus("前回の続きを開きました");
+      }
+      async function bkStart() {
+        $("btn-tempsave")?.addEventListener("click", bkOpenInfo);
+        $("btn-drop-resume")?.addEventListener("click", bkOpenResume);
+        $("resume-dialog")?.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") { e.preventDefault(); bkCloseDialog(); }
+          e.stopPropagation(); // 表のショートカット（Enterで編集など）に渡さない
+        });
+        $("resume-dialog")?.addEventListener("pointerdown", (e) => {
+          if (e.target === $("resume-dialog")) bkCloseDialog();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") bkFlush();
+        });
+        window.addEventListener("pagehide", bkFlush);
+        if (typeof indexedDB === "undefined") { BK.ok = false; return; }
+        const snap = await bkGet();
+        if (!snap || !Array.isArray(snap.tabs) || !snap.tabs.length) return;
+        if (!(Date.now() - (snap.at || 0) < BK_TTL)) { await bkDel(); return; }
+        BK.pending = snap; BK.decided = false; BK.at = snap.at;
+        bkShowResumeBtn(true);
+        if (!state.tabs.length) bkOpenResume();
+      }
+
 
       function showTable() {
         els.dropZone.classList.add("hidden");
@@ -7291,6 +7901,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         closing.redoStack = null;
         closing._rawText = null;
         state.tabs.splice(idx, 1);
+        bkTouch();
         // activeTabのインデックスをsplice後に補正
         if (state.activeTab > idx) {
           state.activeTab--;
@@ -7489,6 +8100,8 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         document.addEventListener("click", hide, true);
       }
 
+      // 検索欄のEnter（次へ）・Escと execSearch の両方から使うので、initの外に置く
+      let _lastSearched = '';
       function init() {
         setupCustomTooltips();
         $("btn-open").onclick = () => {
@@ -7504,7 +8117,6 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         $("btn-redo").onclick = redo;
         els.filterClear.onclick = clearAllFilters;
         let _imeComposing = false;
-        let _lastSearched = '';
         els.search.addEventListener('compositionstart', () => { _imeComposing = true; });
         els.search.addEventListener('compositionend', () => { _imeComposing = false; execSearch(); });
         els.search.oninput = debounce(() => { if (!_imeComposing) execSearch(); }, 150);
@@ -7579,7 +8191,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         }
         // 検品表示トグル（チケットタブ）: 関連項目をまとめたグループボタン
         $("btn-seatmaster-check").onclick = () => {
-          toggleInspectGroup(["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck"], "btn-seatmaster-check", "席種エリアマスタチェック");
+          toggleInspectGroup(["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck"], "btn-seatmaster-check", "席種エリアマスタチェック");
         };
         $("btn-sej-check").onclick = () => {
           toggleInspectGroup(["kanaCheck", "sejWordLenCheck"], "btn-sej-check", "SEJチェック");
@@ -7858,6 +8470,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
 
         // リロード/離脱時のブラウザデフォルト警告（フォールバック）
         window.onbeforeunload = (e) => {
+          bkFlush();
           const anyDirty = state.dirty || state.tabs.some(t => t.dirty);
           if (anyDirty) {
             e.preventDefault();
@@ -8481,9 +9094,9 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       }
 
       // allRows=true でフィルターを無視して全行を出力する
-      function buildFileContent({ allRows = false, includeVirtual = false } = {}) {
-        const d = state.delimiter;
-        const nl = state.newline === "crlf" ? "\r\n" : "\n";
+      function buildFileContent({ allRows = false, includeVirtual = false, src = state } = {}) {
+        const d = src.delimiter;
+        const nl = src.newline === "crlf" ? "\r\n" : "\n";
         const esc = (v) => {
           const s = String(v ?? "");
           const quoted = '"' + s.replace(/"/g, '""') + '"';
@@ -8498,16 +9111,16 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           return quoted;
         };
         // 仮想列（SEJ連携で追加したグループ名など）を除外
-        const virtualSet = !includeVirtual && state.sejVirtualCols
-          ? new Set(state.sejVirtualCols.indices)
+        const virtualSet = !includeVirtual && src.sejVirtualCols
+          ? new Set(src.sejVirtualCols.indices)
           : null;
         const filterCols = (arr) =>
           virtualSet ? arr.filter((_, i) => !virtualSet.has(i)) : arr;
         // フィルター中は表示行のみ（allRows指定時はフィルターを無視して全行）
-        const rows = state.filteredIndices && !allRows
-          ? state.filteredIndices.map((i) => state.data[i])
-          : state.data;
-        const outputRows = state._placeholderRow && rows.length === 1 &&
+        const rows = src.filteredIndices && !allRows
+          ? src.filteredIndices.map((i) => src.data[i])
+          : src.data;
+        const outputRows = src._placeholderRow && rows.length === 1 &&
           rows[0].every((v) => String(v ?? "") === "") ? [] : rows;
         const serializeRow = (r, i, all) => {
           const cells = filterCols(r);
@@ -8516,11 +9129,11 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           if (cells.length === 1 && String(cells[0] ?? "") === "" && all && i === all.length - 1) return '""';
           return cells.map(esc).join(d);
         };
-        if (state.headerMode === "numbered") {
+        if (src.headerMode === "numbered") {
           return outputRows.map(serializeRow).join(nl);
         }
         return (
-          filterCols(state.headers).map(esc).join(d) +
+          filterCols(src.headers).map(esc).join(d) +
           (outputRows.length ? nl + outputRows.map(serializeRow).join(nl) : "")
         );
       }
@@ -9924,7 +10537,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           visCols.join(",") + "|" + rowH + "|" +
           visCols.map((c) => state.colWidths[c] || 80).join(",") + "|" +
           [state.colorView, state.gateView, state.parkingCheck, state.singleDayCheck, state.boxCheck,
-           state.kanaCheck, state.bikoHtmlCheck, state.ikkatsuCheck,
+           state.kanaCheck, state.bikoHtmlCheck, state.seatColorCheck, state.ikkatsuCheck,
            state.sejWordLenCheck, state.spaceCheck, !!state.sejMaster, state.wrapCells]
             .map((b) => (b ? 1 : 0)).join("")
         );
@@ -10168,6 +10781,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         if (state.kanaCheck) {
           state.headers.forEach((h, hi) => { if (isKanaTargetHeader(h)) kanaCheckCols.add(hi); });
         }
+        const _sc = state.seatColorCheck && window.SeatColorUI ? window.SeatColorUI.prepare() : null; // 席種カラー照合
         const colorColIdx = state.colorView ? _hIdx("disp_color_cd") : -1;
         const nteColIdx = state.bikoHtmlCheck ? _hIdx("nte") : -1;
         const gateColIdx = state.gateView ? _hIdx("gate_stage_typ1") : -1;
@@ -10379,6 +10993,8 @@ body.vertical-headers .cmp-table thead tr:first-child th {
               const cs = smColorStyle(cellVal);
               if (cs) extraStyle += `background-color:#${cs.hex};color:${cs.fg};`;
             }
+            // 席種カラー照合: 表の色と違う（✗）／決まりがまだ無い（未反映）
+            if (_sc && j === _sc.col && _sc.map.has(i)) displayVal = window.SeatColorUI.note(cls, displayVal, _sc.map.get(i));
             // ゲート名表示: gate_stage_typ1 の番号にゲート名を併記（列幅を狭く保つため値の下に表示）。
             // 全角数字・先頭0（「０５」等）や、値がゲート名そのものの場合も smGateLookup で引く
             if (j === gateColIdx && gateMap) {
@@ -13406,7 +14022,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         if (_bm) { _bm.classList.remove("active-state"); _bm.setAttribute("aria-pressed","false"); }
         document.body.classList.remove("marker-mode");
         // 検品表示トグルは現在のデータの列構成に紐づくため、別ファイル/タブへ持ち越さずリセットする
-        ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "sejWordLenCheck", "ikkatsuCheck"].forEach((k) => { state[k] = false; });
+        ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "sejWordLenCheck", "ikkatsuCheck"].forEach((k) => { state[k] = false; });
         const _bik = $("btn-ikkatsu-check");
         if (_bik) { _bik.classList.remove("active-state"); _bik.setAttribute("aria-pressed", "false"); }
         syncInspectUI();
@@ -14615,11 +15231,17 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         const parsePrice = (txt) => {
           const rows = parseTsvText(txt);
           const headers = rows[0] || [];
-          const codeIdx = headers.findIndex(h => h === "席種エリアコード" || h === "seat_type_area_cd");
-          const rankIdx = headers.findIndex(h => h === "会員ランク名");
-          const routeIdx = headers.findIndex(h => h === "販売経路区分");
-          const dayIdx = headers.findIndex(h => h === "当日価格");
-          const advIdx = headers.findIndex(h => h === "前売価格");
+          // 列定義は MASTER_COLUMN_DEFS.price に集約（列名ベースで照合し、定義に無い列は無視する）
+          const _pmDef = MASTER_COLUMN_DEFS.price;
+          const codeIdx = headers.findIndex(h => _pmDef.code.includes(h));
+          const rankIdx = headers.findIndex(h => h === _pmDef.optional[0]);
+          const routeIdx = headers.findIndex(h => h === _pmDef.optional[1]);
+          const dayIdx = headers.findIndex(h => h === _pmDef.price[0]);
+          const advIdx = headers.findIndex(h => h === _pmDef.price[1]);
+          // 重複ヘッダーと定義に無い列（連携に使わない列）を控え、連携完了のステータスで知らせる
+          const _pmDup = findDuplicateHeaders(headers);
+          const _pmUnknown = unknownMasterColumns(headers, headers, new Set([..._pmDef.code, ..._pmDef.price, ..._pmDef.optional]));
+          if (_pmDup.length) console.warn("[価格マスタ] 重複ヘッダー:", _pmDup);
 
           if (codeIdx === -1 || (dayIdx === -1 && advIdx === -1)) {
             alert("「席種エリアコード」および価格の列が見つかりません。\n価格経路スケジュールマスタ(BO-F-21030)を選択してください。");
@@ -14648,7 +15270,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
              }
           }
           state.priceMaster = { maxPrices, fileName: file.name };
-          setStatus(`価格経路スケジュール(${file.name})を連携しました`);
+          setStatus(`価格経路スケジュール(${file.name})を連携しました${masterColumnNotes(_pmDup, _pmUnknown)}`);
           const btn = document.getElementById("btn-price-link");
           if (btn) btn.classList.add("active-state");
           setRbLabel("btn-price-link", "価格マスタ\n連携中");
@@ -14738,12 +15360,18 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             const jpMaster = isJpSeatMasterHeaders(headers);
             // 見出しの全角/半角数字・全角括弧・空白の揺れは smHdrKey（NFKC＋空白除去）で吸収する
             const hkeys = headers.map(h => smHdrKey(h, _jpAlias(), jpMaster));
-            const codeIdx = hkeys.indexOf("seat_type_area_cd");
+            const codeIdx = hkeys.indexOf(MASTER_COLUMN_DEFS.sej.required[0]);
             if (codeIdx === -1) {
               alert("seat_type_area_cd(席種エリアコード) 列が見つかりません。\n席種エリアマスタTSVを選択してください。\n\n1行目: " + rows[0].slice(0, 5).join(", ") + " ...");
               setStatus("⚠ seat_type_area_cd 列が見つかりません");
               return;
             }
+            // 重複ヘッダー（後ろの列の値で上書きされる）と定義に無い列（連携に使わない列）を控える
+            const dupKeys = findDuplicateHeaders(hkeys);
+            const dupNames = [...new Set(headers.filter((h, i) => dupKeys.includes(hkeys[i])))];
+            if (dupKeys.length) console.warn("[SEJ] 重複ヘッダー:", dupNames);
+            const knownKeys = new Set([...Object.keys(DEFAULT_HEADER_DICT), ...MASTER_COLUMN_DEFS.sej.required, ...MASTER_COLUMN_DEFS.sej.groupCandidates]);
+            const unknownCols = unknownMasterColumns(headers, hkeys, knownKeys);
             const byCode = {};
             for (let i = 1; i < rows.length; i++) {
               const r = rows[i];
@@ -14772,7 +15400,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             // 仮想列「グループ名」を追加（保存時除外・フィルター/ソート可能）
             // マスタ側のグループ名候補列を優先順位で探す（BOM/空白除去）
             const normHeaders = hkeys;
-            const grpKeyCandidates = ["grp_nm", "seat_type_grp_nm1", "seat_type_grp_nm2", "group_nm"];
+            const grpKeyCandidates = MASTER_COLUMN_DEFS.sej.groupCandidates;
             const grpKeyIdx = grpKeyCandidates
               .map(k => normHeaders.indexOf(k))
               .find(i => i !== -1);
@@ -14827,7 +15455,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             state.forceRender = true;
             renderHeader();
             renderBody();
-            setStatus(`SEJマスタ連携: ${file.name} / マスタ${cnt}件 / 現データヒット${hitCnt}件 未登録${missCnt}件`);
+            setStatus(`SEJマスタ連携: ${file.name} / マスタ${cnt}件 / 現データヒット${hitCnt}件 未登録${missCnt}件${masterColumnNotes(dupNames, unknownCols)}`);
             if (typeof onDone === "function") { try { onDone(); } catch (e) { console.warn("[SEJ] onDone error:", e); } }
           } catch (err) {
             alert("マスタ読込に失敗しました: " + err.message);
@@ -17745,6 +18373,7 @@ ${editBar}${mxBody}` };
             `<div class="two"><span class="${ng1 ? "v-ng" : ""}"${t1 ? ` title="${escHtml(t1)}"` : ""}><span class="lb">前</span><span class="amt">${escHtml(a)}</span></span><span class="${ng2 ? "v-ng" : ""}"${t2 ? ` title="${escHtml(t2)}"` : ""}><span class="lb">当</span><span class="amt">${escHtml(d)}</span></span></div>`;
 
           let bodyRows = "";
+          const ugIssues = [];
           for (const key of pairOrder) {
             const list = pairMap.get(key);
             const pc = pairCode[key];
@@ -17761,6 +18390,12 @@ ${editBar}${mxBody}` };
               if (chk.dayNg) cmts.push(`当日差額NG（期待 ${chk.expectedDay != null ? chk.expectedDay.toLocaleString("ja-JP") : "?"}）`);
               if (chk.notes && chk.notes.length) cmts.push(...chk.notes);
               const comment = cmts.join(" / ");
+              // 要確認サマリー用（2026-12-13 追加）: NG・設定不可・価格不明の行を文章で拾っておく
+              if (isNg || chk.status === "unknown") {
+                ugIssues.push({ kind: chk.status === "invalid" ? "inv" : chk.status === "unknown" ? "na" : "ng", pair: fsl + " ⇒ " + tsl,
+                  ken: ageLabel(v(row, c.ugAge)) + " ⇒ " + ageLabel(v(row, c.age)), cond: condOf(row), mid,
+                  text: comment || (chk.status === "unknown" ? "価格が分からず検算できません" : "") });
+              }
               const expStr = (chk.expected != null || chk.expectedDay != null)
                 ? `前 ${chk.expected != null ? chk.expected.toLocaleString("ja-JP") : "?"} / 当 ${chk.expectedDay != null ? chk.expectedDay.toLocaleString("ja-JP") : "?"}`
                 : (chk.advNote || "—");
@@ -17800,8 +18435,25 @@ ${editBar}${mxBody}` };
           const badges = (ng ? `　<span class="badge-ng">差額NG ${ng}件</span>` : `　<span class="badge-ok">検算OK</span>`)
             + (inv ? `　<span class="badge-ng">設定不可 ${inv}件</span>` : "")
             + (na ? `　<span class="badge-na">価格不明 ${na}件</span>` : "");
+          // 要確認サマリー: 区間ごとに「何がおかしいか」を1行で。クリックで表の該当行へ移動
+          let issueHtml = "";
+          if (ugIssues.length) {
+            const kindLbl = { ng: "差額NG", inv: "設定不可", na: "価格不明" };
+            const byPair = new Map();
+            for (const it of ugIssues) { if (!byPair.has(it.pair)) byPair.set(it.pair, []); byPair.get(it.pair).push(it); }
+            let li = "";
+            for (const [pair, items] of byPair) {
+              li += `<li class="ugs-pair"><div class="ugs-pair-h">${escHtml(pair)}<span class="ugs-n">${items.length}件</span></div><ul>`
+                + items.slice(0, 20).map((it) => `<li class="ugs-it ugs-${it.kind}" data-jump="${it.mid}" data-cond="${escHtml(it.cond)}"><span class="ugs-k">${kindLbl[it.kind]}</span><b>${escHtml(it.ken)}</b> <span class="ugs-c">${escHtml(it.cond)}</span><div class="ugs-t">${escHtml(it.text)}</div></li>`).join("")
+                + (items.length > 20 ? `<li class="ugs-more">ほか ${items.length - 20}件（表で確認）</li>` : "") + `</ul></li>`;
+            }
+            issueHtml = `<details class="ugs" open><summary>確認が必要な行 ${ugIssues.length}件（区間ごと・クリックで表の行へ）</summary><ol class="ugs-list">${li}</ol></details>`;
+          } else {
+            issueHtml = `<div class="ugs ugs-ok">確認が必要な行はありません（差額・設定可否・価格はすべて検算OK）</div>`;
+          }
           sections.ug = { title: "UG一覧", body: `<h2>🔀 アップグレード一覧（${ugs.length}件）${badges}</h2>
-<p class="legend">見出し下の入力欄で区間・券種・販売条件・販売期間・コメントを絞り込み。区間=元席種⇒先席種（セル結合）。期待差額=先−元（前売・当日とも）。同席種・同年齢区分は一律500。それ以外は<b>元と先が同額（差額0円）なら500円（席変更手数料）、差額があれば年齢区分を問わず実差額</b>（1〜499円も切り上げない・2026-10-13改訂）。<b>前売/当日いずれかの対象券種価格が先&lt;元なら、共通・子供・幼児・U23を含めUG不可（0円への丸め不可）</b>。車椅子は他席種との相互UG不可、席種最高額が先&lt;元のUGも不可。登録差額が期待と違う項目は文字が赤、コメント欄に理由。${seatMeta ? "席種は表示略称・" : ""}券種は略称</p>
+${issueHtml}
+<details class="legend-d"><summary>差額の決まりと見方</summary><p class="legend">見出し下の入力欄で区間・券種・販売条件・販売期間・コメントを絞り込み。区間=元席種⇒先席種（セル結合）。期待差額=先−元（前売・当日とも）。同席種・同年齢区分は一律500。それ以外は<b>元と先が同額（差額0円）なら500円（席変更手数料）、差額があれば年齢区分を問わず実差額</b>（1〜499円も切り上げない・2026-10-13改訂）。<b>前売/当日いずれかの対象券種価格が先&lt;元なら、共通・子供・幼児・U23を含めUG不可（0円への丸め不可）</b>。車椅子は他席種との相互UG不可、席種最高額が先&lt;元のUGも不可。登録差額が期待と違う項目は文字が赤、コメント欄に理由。${seatMeta ? "席種は表示略称・" : ""}券種は略称</p></details>
 <label class="chk-only-wrap"><input type="checkbox" class="chk-only"> ⚠ NG・要確認の行だけ表示（差額NG・設定不可・価格不明）</label>
 <div class="scroll uglistscroll"><table class="uglist">${head}${bodyRows}</table></div>` };
         }
@@ -17887,6 +18539,30 @@ td.chk-ok { color: #16a34a; font-weight: 700; text-align: center; }
 td.chk-ng { color: #dc2626; font-weight: 700; text-align: center; }
 td.chk-na { color: #9ca3af; text-align: center; font-size: 11px; }
 td.day-ng { background: #fee2e2; outline: 2px solid #dc2626; outline-offset: -2px; }
+/* UG一覧 要確認サマリー（2026-12-13 追加） */
+details.ugs { background: #fff; border: 1px solid #fecaca; border-radius: 8px; padding: 8px 12px; margin: 4px 0 10px; }
+details.ugs > summary { cursor: pointer; font-weight: 700; color: #b91c1c; font-size: 13.5px; }
+.ugs.ugs-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; border-radius: 8px; padding: 8px 12px; margin: 4px 0 10px; font-size: 13px; font-weight: 600; }
+.ugs-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; max-height: 42vh; overflow: auto; }
+.ugs-pair { border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 8px; background: #fafafa; }
+.ugs-pair-h { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.ugs-n { margin-left: 8px; font-size: 11px; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 0 7px; }
+.ugs-pair ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ugs-it { font-size: 12.5px; line-height: 1.45; cursor: pointer; padding: 3px 6px; border-radius: 4px; background: #fff; border-left: 3px solid #dc2626; }
+.ugs-it:hover { background: #fef2f2; }
+.ugs-it.ugs-na { border-left-color: #9ca3af; }
+.ugs-it.ugs-inv { border-left-color: #7c2d12; }
+.ugs-k { display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 3px; padding: 0 5px; margin-right: 6px; }
+.ugs-na .ugs-k { background: #6b7280; }
+.ugs-inv .ugs-k { background: #7c2d12; }
+.ugs-c { color: #6b7280; font-size: 11px; }
+.ugs-t { color: #b91c1c; font-size: 12px; }
+.ugs-more { font-size: 11.5px; color: #6b7280; }
+details.legend-d { margin: 0 0 6px; }
+details.legend-d > summary { cursor: pointer; font-size: 12px; color: #217346; }
+details.legend-d .legend { margin: 4px 0 0; font-size: 12px; color: #555; line-height: 1.6; }
+tr.ugs-flash td { animation: ugsFlash 1.6s ease-out; }
+@keyframes ugsFlash { 0% { background: #fde047; } 100% { } }
 /* UG一覧（グループ・対比） */
 table.uglist { border-collapse: separate; border-spacing: 0; }
 table.uglist thead { }
@@ -18310,6 +18986,18 @@ table.mx.mx-extra-t td.mx-extra-l { text-align: left; font-size: 11.5px; }
 
   // UG一覧の列ごとの絞り込み入力
   document.querySelectorAll('table.uglist input[data-uf]').forEach(function(inp){ inp.addEventListener('input', applyAll); });
+
+  // 要確認サマリー（2026-12-13 追加）: 項目をクリックで表の該当行へ移動して一瞬光らせる
+  document.querySelectorAll('.ugs-it[data-jump]').forEach(function(li){
+    li.addEventListener('click', function(){
+      var mid = li.getAttribute('data-jump');
+      var tr = Array.from(document.querySelectorAll('table.uglist tr[data-mid]')).find(function(t){ return t.getAttribute('data-mid') === mid; });
+      if (!tr) return;
+      if (tr.offsetParent === null && condSel) { condSel.value = '__all'; curCond = '__all'; applyAll(); }
+      tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      tr.classList.remove('ugs-flash'); void tr.offsetWidth; tr.classList.add('ugs-flash');
+    });
+  });
 
   function fixUgRowspan(){
     var ugBody = document.querySelector('table.uglist tbody');
@@ -19004,6 +19692,7 @@ ${findings.length
 
 
       init();
+      bkStart();
 
       // ===== PWA: Service Worker 登録 =====
       if ("serviceWorker" in navigator) {
@@ -19825,6 +20514,145 @@ ${findings.length
    * 比較結果から自己完結したHTMLレポート文字列を生成する。
    * 外部CSS/JS/フォントを使用せず、配列push+joinで高速に組み立てる。
    */
+
+  // ===== 変更点のまとめ（2026-12-13 追加） =====
+  // 同じ列・同じ「変更前→変更後」の変更を1つにまとめ、件数の多い順に並べる。
+  // 例: 「前売価格 5000 → 6000（12行）」。表を1行ずつ追わなくても全体の変化がつかめるようにする。
+  var DIGEST_NAME_COLS = [
+    "席種エリア名", "表示名", "席種エリア管理名", "券種名", "席種名", "公演名",
+    "seat_type_area_nm", "seat_type_area_name", "disp_nm"
+  ];
+  function cellValue(row, header) {
+    var cells = row.cells || [];
+    for (var i = 0; i < cells.length; i++) {
+      if (cells[i].header === header) return String(cells[i].after || cells[i].before || "");
+    }
+    return "";
+  }
+  function rowLabel(row) {
+    var names = [];
+    for (var n = 0; n < DIGEST_NAME_COLS.length && names.length < 2; n++) {
+      var v = cellValue(row, DIGEST_NAME_COLS[n]);
+      // 席種名と券種名の2つまで（例: S指定席 大人）
+      if (v && names.indexOf(v) === -1 && !(n > 0 && n < 3 && names.length)) names.push(v);
+    }
+    var keyParts = String(row.key == null ? "" : row.key).split(" / ");
+    var shortKey = [];
+    for (var k = 0; k < keyParts.length && shortKey.length < 2; k++) {
+      if (keyParts[k].trim()) shortKey.push(keyParts[k].trim());
+    }
+    var keyStr = shortKey.join("/");
+    if (names.length) return names.join(" ") + (keyStr ? "（" + keyStr + "）" : "");
+    return keyStr;
+  }
+  function summarizeChanges(result, opts) {
+    var res = result || { rows: [] };
+    var o = opts || {};
+    var maxSamples = o.maxSamples || 5;
+    var groupMap = Object.create(null);
+    var groups = [];
+    var added = [];
+    var removed = [];
+    var rows = res.rows || [];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (row.status === "added") { added.push({ key: row.key, label: rowLabel(row) }); continue; }
+      if (row.status === "removed") { removed.push({ key: row.key, label: rowLabel(row) }); continue; }
+      if (row.status !== "changed") continue;
+      var lbl = null;
+      for (var c = 0; c < row.cells.length; c++) {
+        var cell = row.cells[c];
+        if (!cell.changed) continue;
+        var gk = cell.header + "\u0001" + cell.before + "\u0001" + cell.after;
+        var g = groupMap[gk];
+        if (!g) {
+          g = { header: cell.header, before: cell.before, after: cell.after, count: 0, samples: [] };
+          groupMap[gk] = g;
+          groups.push(g);
+        }
+        g.count += 1;
+        if (g.samples.length < maxSamples) {
+          if (lbl === null) lbl = rowLabel(row);
+          g.samples.push(lbl);
+        }
+      }
+    }
+    groups.sort(function (a, b) {
+      return b.count - a.count || (a.header < b.header ? -1 : a.header > b.header ? 1 : 0);
+    });
+    // 金額などの数値列は「列ごとの増減額」でもまとめる（例: 前売価格 +500 が12行）
+    var deltaMap = Object.create(null);
+    var deltas = [];
+    for (var gi = 0; gi < groups.length; gi++) {
+      var gg = groups[gi];
+      var nb = toNum(gg.before), na = toNum(gg.after);
+      if (nb === null || na === null) continue;
+      var dk = gg.header + "\u0001" + (na - nb);
+      var dd = deltaMap[dk];
+      if (!dd) { dd = { header: gg.header, delta: na - nb, count: 0, kinds: 0 }; deltaMap[dk] = dd; deltas.push(dd); }
+      dd.count += gg.count;
+      dd.kinds += 1;
+    }
+    deltas = deltas.filter(function (x) { return x.kinds > 1; });
+    deltas.sort(function (a, b) { return b.count - a.count; });
+    return { groups: groups, deltas: deltas, added: added, removed: removed };
+  }
+  function toNum(v) {
+    var t = String(v == null ? "" : v).replace(/[,，円\s]/g, "");
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+    return Number(t);
+  }
+  function digestValue(v) {
+    var s = String(v == null ? "" : v);
+    return s === "" ? "（空）" : s;
+  }
+  function buildDigestHtml(digest, maxGroups) {
+    var d = digest || { groups: [], added: [], removed: [] };
+    var limit = maxGroups || 60;
+    if (!d.groups.length && !d.added.length && !d.removed.length) return "";
+    var out = ['<div class="rpt-digest"><div class="rpt-digest-title">変更点のまとめ（同じ変更はまとめて表示・件数の多い順）</div>'];
+    var dl = d.deltas || [];
+    if (dl.length) {
+      out.push('<div class="rpt-dg-deltas">');
+      for (var di = 0; di < dl.length && di < 12; di++) {
+        var x = dl[di];
+        out.push('<span class="rpt-dg-delta"><b>', escapeHtml(x.header), "</b> ",
+          x.delta > 0 ? "+" : "", escapeHtml(x.delta.toLocaleString("ja-JP")), "（", String(x.count), "行）</span>");
+      }
+      out.push("</div>");
+    }
+    out.push('<ol class="rpt-digest-list">');
+    for (var i = 0; i < d.groups.length && i < limit; i++) {
+      var g = d.groups[i];
+      out.push(
+        '<li class="rpt-dg-item"><span class="rpt-dg-col">', escapeHtml(g.header), "</span>",
+        '<span class="rpt-dg-before">', escapeHtml(digestValue(g.before)), "</span>",
+        '<span class="rpt-dg-arrow">→</span>',
+        '<span class="rpt-dg-after">', escapeHtml(digestValue(g.after)), "</span>",
+        '<span class="rpt-dg-count">', String(g.count), "行</span>"
+      );
+      if (g.samples.length) {
+        out.push('<div class="rpt-dg-samples">例: ', escapeHtml(g.samples.join(" / ")), g.count > g.samples.length ? " ほか" : "", "</div>");
+      }
+      out.push("</li>");
+    }
+    out.push("</ol>");
+    if (d.groups.length > limit) {
+      out.push('<div class="rpt-dg-more">ほか ', String(d.groups.length - limit), "種類の変更（下の表を参照）</div>");
+    }
+    function keyList(list, cls, label) {
+      if (!list.length) return;
+      var names = [];
+      for (var k = 0; k < list.length && k < 30; k++) names.push(list[k].label || list[k].key);
+      out.push('<div class="rpt-dg-keys"><span class="', cls, '">', label, " ", String(list.length), "行</span> ",
+        escapeHtml(names.join(" / ")), list.length > 30 ? " ほか" : "", "</div>");
+    }
+    keyList(d.added, "rpt-stat rpt-stat-add", "追加");
+    keyList(d.removed, "rpt-stat rpt-stat-del", "削除");
+    out.push("</div>");
+    return out.join("");
+  }
+
   function buildHtmlReport(result, meta) {
     var res = result || {
       keyCols: [],
@@ -19916,6 +20744,20 @@ ${findings.length
       ".rpt-val-after{color:#1a7f37}",
       ".rpt-val-after strong{background:rgba(26,127,55,0.18);font-weight:700}",
       ".rpt-hidden{display:none !important}",
+      ".rpt-digest{margin-bottom:12px;padding:10px 12px;border:1px solid #d0d7de;background:#ffffff}",
+      ".rpt-digest-title{font-weight:700;font-size:13px;margin-bottom:6px}",
+      ".rpt-digest-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}",
+      ".rpt-dg-item{font-size:13px;line-height:1.5}",
+      ".rpt-dg-col{font-weight:700;margin-right:8px}",
+      ".rpt-dg-before{color:#cf222e;background:#ffebe9;padding:0 5px}",
+      ".rpt-dg-arrow{margin:0 6px;color:#57606a}",
+      ".rpt-dg-after{color:#1a7f37;background:#dafbe1;padding:0 5px}",
+      ".rpt-dg-count{margin-left:10px;font-weight:700;color:#9a6700;background:#fff8c5;padding:0 6px}",
+      ".rpt-dg-samples{font-size:11.5px;color:#57606a}",
+      ".rpt-dg-more{font-size:12px;color:#57606a;margin-top:6px}",
+      ".rpt-dg-deltas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}",
+      ".rpt-dg-delta{font-size:12.5px;padding:2px 8px;border:1px solid #d4a72c;background:#fff8c5;color:#24292f}",
+      ".rpt-dg-keys{font-size:12px;margin-top:8px;line-height:1.6}",
       ".rpt-empty{padding:16px;text-align:center;color:#57606a}",
       "@media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rpt-controls{display:none}.rpt-table-wrap{overflow:visible;max-height:none;border:none}.rpt-table{width:100%;min-width:0}.rpt-table th,.rpt-table td{position:static !important;min-width:0 !important;max-width:none !important;width:auto !important}}",
       "</sty" + "le></head><body>"
@@ -20020,6 +20862,8 @@ ${findings.length
       }
       out.push("</div></div>");
     }
+
+    out.push(buildDigestHtml(summarizeChanges(res)));
 
     var diffRowCount = 0;
     for (var dr = 0; dr < rows.length; dr++) {
@@ -20174,7 +21018,9 @@ ${findings.length
       compareTables: compareTables,
       charDiff: charDiff,
       parseTsvForCompare: parseTsvForCompare,
-      buildHtmlReport: buildHtmlReport
+      buildHtmlReport: buildHtmlReport,
+      summarizeChanges: summarizeChanges,
+      buildDigestHtml: buildDigestHtml
     };
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -20325,6 +21171,7 @@ ${findings.length
     state.result = engine.compareTables(baseTable, curTable, { trim: trim });
     state.selectedCol = "";
     renderSummary();
+    renderDigest();
     renderByColumn();
     applyFiltersAndRender(true);
     el("cmp-results").hidden = false;
@@ -20390,6 +21237,36 @@ ${findings.length
             .join(", ")
       );
     }
+  }
+
+  // 変更点のまとめ（2026-12-13 追加）: 同じ変更をまとめて件数順に表示。表の上に折りたたみで置く
+  function renderDigest() {
+    var res = state.result;
+    var box = el("cmp-digest");
+    if (!res) return;
+    var engine = window.TsvCompareEngine;
+    if (!box) {
+      var sum = el("cmp-summary");
+      if (!sum || !sum.parentNode) return;
+      box = document.createElement("details");
+      box.id = "cmp-digest";
+      box.className = "cmp-digest";
+      box.open = true;
+      sum.parentNode.insertBefore(box, sum.nextSibling);
+    }
+    if (!engine || typeof engine.summarizeChanges !== "function" || typeof engine.buildDigestHtml !== "function") {
+      box.hidden = true;
+      return;
+    }
+    var html = engine.buildDigestHtml(engine.summarizeChanges(res), 40);
+    if (!html) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    // buildDigestHtml は値をすべてエスケープ済み
+    box.innerHTML = '<summary class="cmp-digest-sum">変更点のまとめを表示</summary>' + html;
   }
 
   function renderByColumn() {
@@ -20875,6 +21752,31 @@ ${findings.length
     return n < 10 ? "0" + n : String(n);
   }
 
+  function openReportWindow() {
+    var res = state.result;
+    var engine = window.TsvCompareEngine;
+    if (!res) return;
+    if (!engine || typeof engine.buildHtmlReport !== "function") {
+      showError("HTMLレポート生成機能 (buildHtmlReport) が読み込まれていません。");
+      return;
+    }
+    var now = new Date();
+    var html = engine.buildHtmlReport(res, {
+      baseName: state.baseName,
+      curName: state.curName,
+      generatedAt: now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate()) + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes())
+    });
+    var url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (!w) {
+      URL.revokeObjectURL(url);
+      showError("別ウィンドウを開けませんでした。ブラウザのポップアップ設定を確認するか、「HTMLレポートを保存」を使ってください。");
+      return;
+    }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+  }
+
   function downloadHtmlReport() {
     var res = state.result;
     var engine = window.TsvCompareEngine;
@@ -20928,6 +21830,7 @@ ${findings.length
     el("cmp-copy-report").addEventListener("click", copyReport);
     el("cmp-download-tsv").addEventListener("click", downloadDiffTsv);
     el("cmp-download-html").addEventListener("click", downloadHtmlReport);
+    el("cmp-open-window").addEventListener("click", openReportWindow);
 
     el("cmp-tab-base").addEventListener("click", function () {
       if (typeof state.getCurrentTab !== "function") return;
@@ -21029,6 +21932,132 @@ ${findings.length
           });
         });
       })();
+    </script>
+    <script>
+/* SC:UI:START */
+// ===== 席種カラー照合と「色の決まり」（配布HTML版の画面） =====
+// 判定と元の表は seatcolor.js。ここは画面と、表への注記だけ。
+// 外とは通信しない。残すのは色の決まりだけで、このブラウザの localStorage に置く（開いたファイルの中身は入れない）。
+(function () {
+  "use strict";
+  var SC = window.SeatColor, KEY = "tsvEditor.seatColorRules", rules = null, rv = 0, memo = null, V = null, prev = null;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function load() { if (rules) return rules; var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { d = null; } return (rules = SC.clean(d)); }
+  function copy() { return JSON.parse(JSON.stringify(load())); }
+  function save(d, msg) {
+    rules = SC.clean(d); rv++; var ok = false; try { localStorage.setItem(KEY, JSON.stringify(rules)); ok = localStorage.getItem(KEY) === JSON.stringify(rules); } catch (e) { ok = false; }
+    if (state.seatColorCheck) redraw(); say(ok ? msg : msg + "（このブラウザでは残せません。「書き出す」でファイルに残してください）");
+  }
+  function can() { return !!(state.headers && state.headers.length && SC.canCheck(state.headers)); }
+  function run() {   // 同じ中身なら使い回す
+    if (!can()) return null;
+    if (memo && memo.v === _dataVersion && memo.r === rv && memo.d === state.data && memo.h === state.headers && memo.n === state.data.length) return memo.o;
+    var o = SC.run(state.headers, state.data, load()), m = new Map(); o.items.forEach(function (x) { m.set(x.ri, x); }); o.map = m;
+    memo = { v: _dataVersion, r: rv, d: state.data, h: state.headers, n: state.data.length, o: o }; return o;
+  }
+  function redraw() { if (typeof resetRowHeights === "function") resetRowHeights(); state.forceRender = true; renderBody(); }
+  function summary() { var o = run(); return o ? "席種カラー: ✕ " + o.ng + "・未反映 " + o.un + "・✓ " + o.ok + (o.old ? "（前の年の公演 " + o.old + "行は見ていません）" : "") : "席種カラー: この表では照らせません"; }
+
+  // ---- 表への注記（本体の描画から呼ばれる） ----
+  window.SeatColorUI = {
+    prepare: function () { var o = state.seatColorCheck ? run() : null; return o ? { col: o.C.color, map: o.map } : null; },
+    note: function (cls, html, x) {
+      if (x.kind === "ng") { cls.push("cell-ng"); return html + '<br><span class="sc-note ng" title="' + esc(x.why) + '">✗ ' + esc(x.want) + "</span>"; }
+      return html + '<br><span class="sc-note" title="' + esc(x.why) + '">？ 未反映</span>';
+    },
+    reason: function () { return can() ? null : "対象列(席種エリアコード/席種エリア管理名/表示カラーコード)がありません"; },
+    summary: summary, open: open
+  };
+
+  // ---- 画面 ----
+  var ov = document.createElement("div"); ov.id = "sc-overlay"; ov.className = "modal-overlay sc-overlay"; ov.hidden = true;
+  ov.innerHTML = '<div class="modal-dialog sc-dlg" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sc-ttl"><div class="sc-head"><button type="button" class="ic" data-sc="back" aria-label="戻る" hidden>←</button><h2 id="sc-ttl">席種カラー</h2><button type="button" class="ic" data-sc="help" aria-label="使い方" title="使い方">?</button><button type="button" class="ic" data-sc="close" aria-label="閉じる">✕</button></div><div class="sc-tabs" role="group" aria-label="切り替え"></div><div class="sc-body"></div></div>';
+  document.body.appendChild(ov);
+  var ttl = ov.querySelector("h2"), tabs = ov.querySelector(".sc-tabs"), body = ov.querySelector(".sc-body"), back = ov.querySelector("[data-sc=back]");
+  function q(s) { return ov.querySelector(s); }
+  function say(m) { var e = q(".sc-msg"); if (e && !ov.hidden) e.textContent = m; setStatus(m); }
+  function open(tab) { prev = document.activeElement; var o = run(); V = { tab: tab || (o ? "res" : "m"), form: null, n: 200 }; ov.hidden = false; draw(); q("[data-sc=close]").focus(); }
+  function close() { ov.hidden = true; V = null; if (prev && prev.focus) try { prev.focus(); } catch (e) {} }
+  function sw(c) { return '<i class="sc-sw" style="background:' + (SC.okColor(c) ? c : "repeating-linear-gradient(45deg,#fff 0 4px,#ccc 4px 6px)") + '"></i>'; }
+  function draw() {
+    var f = V.form; back.hidden = !f; tabs.hidden = !!f; tabs.style.display = f ? "none" : "";
+    tabs.innerHTML = [["res", "照合結果"]].concat(SC.SETS.map(function (s) { return [s.id, s.name]; })).map(function (x) { return '<button type="button" data-sc="tab" data-v="' + x[0] + '" class="' + (V.tab === x[0] ? "on" : "") + '" aria-pressed="' + (V.tab === x[0]) + '">' + esc(x[1]) + "</button>"; }).join("");
+    ttl.textContent = f ? (f.kind === "in" ? "色の決まりを読み込む" : f.kind === "reset" ? "元の表に戻す" : f.kind === "help" ? "使い方" : f.cur ? "色の決まりを直す" : "色の決まりを足す") : "席種カラー";
+    if (f) { drawForm(f); keepFocus(); return; } if (V.tab === "res") drawRes(); else drawList(); body.scrollTop = V.top || 0; V.top = 0; keepFocus();
+  }
+  function keepFocus() { if (!ov.contains(document.activeElement)) q(".sc-dlg").focus({ preventScroll: true }); }   // 描き直しで押したボタンが消えても Esc が効くように
+  var MSG = '<div class="sc-msg" role="status"></div>';
+  function drawRes() {
+    var o = run(); if (!o) { body.innerHTML = MSG + "<p>席種エリアマスタを開くと、表示カラーコードを照らします。</p>"; return; }
+    var ng = o.items.filter(function (x) { return x.kind === "ng"; }), un = new Map(); o.items.forEach(function (x) { if (x.kind !== "un") return; var k = x.up ? "up" : x.set + "|" + x.seat + "|" + String(x.color).toLowerCase(), g = un.get(k); if (!g) un.set(k, g = { x: x, n: 0 }); g.n++; });
+    V.un = Array.from(un.values());
+    body.innerHTML = '<div class="sc-row"><span class="sc-tag rd">✕ 直す所 ' + o.ng + '</span><span class="sc-tag gy">？ 未反映 ' + o.un + '</span><span class="sc-tag">✓ 合っている ' + o.ok + "</span>" + (o.old ? '<span class="sc-dim">前の年の公演 ' + o.old + "行は見ていません</span>" : "") + "</div>" +
+      '<div class="sc-row"><label><input type="checkbox" id="sc-on"' + (state.seatColorCheck ? " checked" : "") + "> 表に印を出す</label></div>" + MSG +
+      (ng.length ? "<b>✕ 直す所</b>" + '<div class="sc-list">' + ng.slice(0, V.n).map(function (x) { return '<div class="sc-un"><button type="button" class="sc-it" data-sc="jump" data-ri="' + x.ri + '"><span class="nm">' + (x.ri + 1) + "行目 " + esc(x.seat) + "<small>" + esc(x.why) + '</small></span><span class="cc">' + esc(x.color || "空欄") + " → " + esc(x.want) + "</span>" + sw(x.want) + '</button><button type="button" data-sc="fix" data-ri="' + x.ri + '">直す</button></div>'; }).join("") + "</div>" + (ng.length > V.n ? '<div class="sc-row"><button type="button" data-sc="more">残り ' + (ng.length - V.n) + "件を表示</button></div>" : "") : "<p>✓ 直す所はありません</p>") +
+      (V.un.length ? '<div style="margin-top:14px"><b>？ 未反映</b> <span class="sc-dim">色の決まりがまだ無い席種</span></div><div class="sc-list">' + V.un.slice(0, 300).map(function (g, i) { var x = g.x; return '<div class="sc-un"><button type="button" class="sc-it" data-sc="jump" data-ri="' + x.ri + '">' + sw(SC.normColor(x.color)) + '<span class="nm">' + esc(x.up ? "アップグレード券" : x.seat) + "<small>" + (x.up ? "" : esc(x.color || "空欄") + "・") + g.n + "行</small></span></button>" + (x.up ? "" : '<button type="button" data-sc="add" data-i="' + i + '" aria-label="' + esc(x.seat) + 'の色の決まりを足す">＋</button>') + "</div>"; }).join("") + "</div>" : "");
+    q("#sc-on").addEventListener("change", function () { setInspectFlag("seatColorCheck", this.checked); });
+  }
+  function drawList() {
+    var d = load(), s = SC.SETS.filter(function (x) { return x.id === V.tab; })[0], L = SC.list(d, true).filter(function (r) { return r.set === s.id; }), ch = d.add.length + Object.keys(d.edit).length + d.del.length + Object.keys(d.yr).length;
+    body.innerHTML = '<div class="sc-row"><button type="button" class="pri" data-sc="new">＋ 足す</button><label class="sc-yr" title="席種エリアコードの年。前の年の公演は照らしません">20<input id="sc-yr" inputmode="numeric" maxlength="2" value="' + SC.yrOf(d, s.id) + '" aria-label="何年の公演から照らすか（下2けた）">年の公演から</label><span class="sc-dim">元の表 ' + esc(s.since) + "</span></div>" + MSG +
+      '<div class="sc-list">' + L.map(function (r) { return '<button type="button" class="sc-it' + (r.off ? " off" : "") + '" data-sc="edit" data-id="' + esc(r.id) + '">' + sw(r.color) + '<span class="nm">' + esc(r.name) + (r.memo ? "<small>" + esc(r.memo) + "</small>" : "") + "</span>" + (r.off ? '<span class="sc-tag gy">使わない</span>' : r.mine ? '<span class="sc-tag">' + (r.mine === "add" ? "足した" : "直した") + "</span>" : "") + '<span class="cc">' + esc(r.color) + "<small>" + esc(r.cname) + "</small></span></button>"; }).join("") + "</div>" +
+      '<div class="sc-row"><button type="button" data-sc="out">書き出す</button><button type="button" data-sc="in">読み込む</button>' + (ch ? '<button type="button" data-sc="reset">元の表に戻す</button>' : "") + "</div>";
+    q("#sc-yr").addEventListener("change", function () { var y = +this.value.normalize("NFKC"), d2 = copy(); if (!(y >= 20 && y <= 99)) { this.value = SC.yrOf(d2, s.id); say("年は下2けたで入れてください（例 27）"); return; } if (y === s.yr) delete d2.yr[s.id]; else d2.yr[s.id] = y; save(d2, "20" + y + "年の公演から照らします"); });
+  }
+  function drawForm(f) {
+    if (f.kind === "help") { body.innerHTML = "<p>席種エリアマスタの「表示カラーコード」を、席種ごとの色の表と照らします。</p><ul><li>✕：表の色と違う</li><li>？ 未反映：色の決まりがまだ無い席種（間違いとは数えません）</li></ul><p>席種の名前に「言葉」が入っている行に当てはめ、いちばん長く合う決まりを使います。足した・直した決まりはこのブラウザに残ります。ほかの人やほかの端末へは「書き出す」「読み込む」で渡せます。</p>"; return; }
+    if (f.kind === "reset") { body.innerHTML = '<p>足した・直した決まりを消して、最初の表に戻します。</p><div class="sc-row"><button type="button" class="pri" data-sc="reset2">戻す</button><button type="button" data-sc="back">やめる</button></div>'; return; }
+    if (f.kind === "in") {
+      body.innerHTML = '<textarea id="sc-t" rows="8" placeholder="Excelの表を貼り付け（席種・カラーコード・色の名前・メモ）"></textarea><p class="sc-dim">「' + esc(SC.SETS.filter(function (s) { return s.id === V.tab; })[0].name) + "」に入ります。書き出したファイルは種類ごとに入ります</p>" + MSG + '<div class="sc-row"><button type="button" class="pri" data-sc="in2">読み込む</button><button type="button" data-sc="file">ファイルを選ぶ</button><input type="file" id="sc-f" accept=".tsv,.txt,.csv,text/plain" hidden></div>';
+      q("#sc-f").addEventListener("change", function () { var x = this.files[0]; this.value = ""; if (!x) return; if (x.size > 500000) { say("大きすぎます"); return; } x.arrayBuffer().then(function (b) { var u = new Uint8Array(b), t; if (u[0] === 0xff && u[1] === 0xfe) t = new TextDecoder("utf-16le").decode(u); else try { t = new TextDecoder("utf-8", { fatal: true }).decode(u); } catch (e) { t = new TextDecoder("shift_jis").decode(u); } if (q("#sc-t")) { q("#sc-t").value = t.replace(/^\uFEFF/, ""); act.in2(); } }); });
+      q("#sc-t").focus(); return;
+    }
+    var v = f.v, cur = f.cur;
+    body.innerHTML = '<label class="f"><span>種類</span><select id="sc-s"' + (cur ? " disabled" : "") + ">" + SC.SETS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === v.set ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + '</select></label><label class="f"><span>席種</span><input id="sc-n" value="' + esc(v.name) + '" placeholder="例 V2席" autocomplete="off"></label><div class="sc-two"><label class="f"><span>カラーコード</span><input id="sc-c" value="' + esc(v.color) + '" placeholder="#FFFF00" autocomplete="off" spellcheck="false"></label><input type="color" id="sc-p" aria-label="色を選ぶ" value="' + (SC.okColor(v.color) ? v.color.toLowerCase() : "#ffffff") + '"><label class="f"><span>色の名前</span><input id="sc-m" value="' + esc(v.cname) + '" placeholder="きいろ" autocomplete="off"></label></div><label class="f"><span>メモ</span><input id="sc-o" value="' + esc(v.memo) + '" autocomplete="off"></label><details' + (cur && cur.words ? " open" : "") + '><summary>名前にある言葉</summary><label class="f"><input id="sc-w" value="' + esc(v.words) + '" autocomplete="off" aria-label="名前にある言葉"></label><p class="sc-dim">空なら席種の名前で探します。「/」でどれか、「+」で両方。例 V2+車いす</p></details>' + MSG +
+      '<div class="sc-row"><button type="button" class="pri" data-sc="ok">決定</button>' + (cur ? cur.mine === "add" ? '<button type="button" data-sc="del">消す</button>' : '<button type="button" data-sc="off">' + (cur.off ? "使う" : "使わない") + "</button>" + (cur.mine === "edit" ? '<button type="button" data-sc="orig">元に戻す</button>' : "") : "") + "</div>";
+    q("#sc-p").addEventListener("input", function () { q("#sc-c").value = this.value.toUpperCase(); hit(); }); ["n", "c", "w", "s"].forEach(function (k) { q("#sc-" + k).addEventListener("input", hit); }); hit(); (cur ? q("#sc-c") : v.name ? q("#sc-m") : q("#sc-n")).focus();
+  }
+  function val() { return { set: q("#sc-s").value, name: q("#sc-n").value, color: q("#sc-c").value, cname: q("#sc-m").value, words: q("#sc-w").value, memo: q("#sc-o").value }; }
+  function make() { var r = SC.cleanRule(val()), d = copy(), cur = V.form.cur; if (!r) return null; if (cur) SC.setRule(d, cur.id, r); else { r.id = "u" + Date.now().toString(36); d.add.unshift(r); } return { d: d, id: cur ? cur.id : r.id, r: r }; }
+  function hit() {   // いま開いている表のどの行に当てはまるか
+    var c = SC.normColor(q("#sc-c").value), m = q(".sc-msg"); if (SC.okColor(c)) q("#sc-p").value = c.toLowerCase(); m.textContent = ""; var x = make(); if (!x || !can()) return;
+    var ci = SC.colsOf(state.headers).color, n = 0, names = {}; SC.run(state.headers, state.data.map(function (r) { r = r.slice(); r[ci] = "#fefefe"; return r; }), x.d).items.forEach(function (i) { if (i.rule && i.rule.id === x.id) { n++; names[i.seat] = 1; } });
+    var k = Object.keys(names); m.textContent = n ? "開いている表の " + n + "行に当てはまる: " + k.slice(0, 3).join("、") + (k.length > 3 ? " ほか" : "") : "開いている表に当てはまる行はありません";
+  }
+  function toList(set, d, msg) { V.form = null; if (set && V.tab !== "res") V.tab = set; save(d, msg); draw(); say(msg); }
+  var act = {
+    close: close,
+    back: function () { V.form = null; draw(); },
+    help: function () { V.form = { kind: "help" }; draw(); },
+    tab: function (b) { V.tab = b.getAttribute("data-v"); V.n = 200; draw(); },
+    more: function () { V.n += 300; V.top = body.scrollTop; draw(); },
+    jump: function (b) { var ri = +b.getAttribute("data-ri"), c = SC.colsOf(state.headers).color, vr = getVisibleRows(); if (!vr._direct && vr._indices.indexOf(ri) < 0) { say((ri + 1) + "行目は絞り込みで隠れています"); return; } close(); moveTo(ri, c); state.forceRender = true; renderBody(); scrollToCell(ri, c); setStatus((ri + 1) + "行目へ移動しました"); },
+    fix: function (b) { var ri = +b.getAttribute("data-ri"), o = run(), x = o && o.map.get(ri); if (!x || x.kind !== "ng") return; saveUndo(); state.data[ri][o.C.color] = x.want; markDirty(); if (typeof resetRowHeights === "function") resetRowHeights(); state.forceRender = true; renderBody(); V.top = body.scrollTop; draw(); say((ri + 1) + "行目を " + x.want + " に直しました（Ctrl+Z で戻せます）"); },
+    add: function (b) { var x = V.un[+b.getAttribute("data-i")].x; V.form = { v: { set: x.set, name: x.seat.replace(/\s*(観戦券|観覧券|駐車場|駐車券|利用券).*$/, ""), color: SC.normColor(x.color), cname: "", words: "", memo: "" } }; draw(); },
+    "new": function () { V.form = { v: { set: V.tab, name: "", color: "", cname: "", words: "", memo: "" } }; draw(); },
+    edit: function (b) { var id = b.getAttribute("data-id"), r = SC.list(load(), true).filter(function (x) { return x.id === id; })[0]; if (r) { V.form = { cur: r, v: r }; draw(); } },
+    ok: function () { var v = val(), x = make(); if (!x) { say(!v.name.trim() ? "席種を入れてください" : "カラーコードは #と6けたで入れてください（例 #FFFF00）"); q(v.name.trim() ? "#sc-c" : "#sc-n").focus(); return; } if (!V.form.cur && SC.list(load()).some(function (r) { return r.set === x.r.set && SC.nk(r.name) === SC.nk(x.r.name); })) { say("同じ名前の席種がもうあります。一覧から直してください"); return; } toList(x.r.set, x.d, V.form.cur ? "色の決まりを直しました" : "色の決まりを足しました"); },
+    del: function () { var d = copy(), id = V.form.cur.id; d.add = d.add.filter(function (r) { return r.id !== id; }); toList("", d, "消しました"); },
+    off: function () { var d = copy(), c = V.form.cur, i = d.del.indexOf(c.id); if (i < 0) d.del.push(c.id); else d.del.splice(i, 1); toList("", d, "「" + c.name + "」を" + (i < 0 ? "使わないようにしました" : "使います")); },
+    orig: function () { var d = copy(); delete d.edit[V.form.cur.id]; toList("", d, "元に戻しました"); },
+    reset: function () { V.form = { kind: "reset" }; draw(); },
+    reset2: function () { toList("", null, "最初の表に戻しました"); },
+    out: function () { var t = new Date(), n = function (x) { return String(x).padStart(2, "0"); }; _downloadBlob("\uFEFF" + SC.toTsv(load()), "席種カラーの決まり_" + t.getFullYear() + n(t.getMonth() + 1) + n(t.getDate()) + ".tsv"); say("書き出しました"); },
+    "in": function () { V.form = { kind: "in" }; draw(); },
+    file: function () { q("#sc-f").click(); },
+    in2: function () { var r = SC.fromText(q("#sc-t").value, V.tab, load()), s = r.st; if (!s.add && !s.edit && !s.same) { say("読める行がありません。席種とカラーコードの列が要ります"); return; } toList("", r.d, "足した " + s.add + "・直した " + s.edit + "・同じ " + s.same + (s.bad.length ? "・読めない行 " + s.bad.slice(0, 5).join("、") : "")); }
+  };
+  ov.addEventListener("click", function (e) { if (e.target === ov) { if (V.form) act.back(); else close(); return; } var b = e.target.closest("[data-sc]"); if (b && act[b.getAttribute("data-sc")]) act[b.getAttribute("data-sc")](b); });
+  ov.addEventListener("keydown", function (e) {
+    e.stopPropagation(); if (e.isComposing) return;
+    if (e.key === "Escape") { e.preventDefault(); if (V.form) act.back(); else close(); return; }
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && V.form && V.form.v) { e.preventDefault(); act.ok(); return; }
+    if (e.key === "Tab") { var L = Array.prototype.filter.call(ov.querySelectorAll("button,input,select,textarea,summary"), function (x) { return !x.disabled && x.offsetParent !== null; }), a = L[0], z = L[L.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+  ["paste", "copy", "cut", "contextmenu"].forEach(function (n) { ov.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  document.getElementById("btn-seat-color").addEventListener("click", function () { open(); });
+})();
+/* SC:UI:END */
     </script>
   </body>
 </html>

@@ -65,6 +65,7 @@ function fileHandle(name, options = {}) {
   return handle;
 }
 const ctx = vm.createContext({
+  bkTouch() {}, bkDrop() {}, // 一時保存の控え（ここでは何もしない）
   state, console: { ...console, warn: () => events.push('warn') },
   window: {
     showSaveFilePicker: async (opts) => {
