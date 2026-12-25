@@ -1,9 +1,10 @@
 /* 席種カラー: 席種エリアマスタの「表示カラーコード」を、席種ごとの決まりの表と照らす。
    判定だけの部品（通信なし・画面の部品なし）。
-   決まりの表: SHUN 2026-12-24（もてぎ 202512〜／鈴鹿 202610〜／鈴鹿の駐車券 202608〜） */
+   決まりの表: SHUN 2026-12-24（もてぎ 202512〜／鈴鹿 202610〜／鈴鹿の駐車券 202608〜）、2026-12-26（もてぎの駐車券。名前ではなくゲート用公演種別１の番号で決まる） */
 (function (root) {
   "use strict";
   // 種類ごとの表。yr = 何年の公演から見るか（席種エリアコードの年。前の公演は色の決まりが違うので見ない）
+  // by:"gate" の種類は、席種の名前ではなく「ゲート用公演種別１」の番号で当てる（「名前にある言葉」の所に番号を入れる）
   // 1行 = [id, 席種, カラーコード, 色の名前, 名前にある言葉, メモ]。言葉は / で「どれか」、+ で「両方」。空なら席種の名前から作る
   var SETS = [
     { id: "m", name: "もてぎ", since: "202512〜", yr: 26, rows: [
@@ -30,6 +31,11 @@
       ["m21", "MRM V字コーナー席", "#D70035", "カーマイン", "V字コーナー/VC", ""],
       ["m22", "グリッドウォーク", "#165E83", "あいいろ", "", ""],
       ["m23", "激感エリア", "#0000FF", "あお", "", ""]
+    ] },
+    { id: "mp", name: "もてぎの駐車券", since: "202512〜", yr: 26, by: "gate", rows: [
+      ["mp01", "北ゲート", "#32CD32", "ライム", "13", "ゲート用公演種別 13"],
+      ["mp02", "南ゲート", "#FF6600", "オレンジ", "14", "ゲート用公演種別 14"],
+      ["mp03", "南・北どちらも", "#E6E6E6", "国鉄白色", "6", "ゲート用公演種別 6"]
     ] },
     { id: "s", name: "鈴鹿", since: "202610〜", yr: 27, rows: [
       ["s01", "HCT観戦券(自由席)", "#000000", "くろ", "自由席", ""],
@@ -159,12 +165,17 @@
     });
     return o;
   }
+  function byGate(set) { return SETS.some(function (s) { return s.id === set && s.by === "gate"; }); }
+  function gateNo(v) { var m = nk(v).match(/^\d+/); return m ? String(+m[0]) : ""; }   // 「14」「14：もてぎ駐車券(南)」→ 14
+  function gatesOf(r) { return (nk(r.words || r.name).match(/\d+/g) || []).map(function (x) { return String(+x); }); }
+  // 番号 → その番号の決まり（本人が足した・直した分が先）。番号で決まる種類だけ
+  function gateRules(d, set) { var o = {}; list(d).forEach(function (r) { if (r.set === set) gatesOf(r).forEach(function (n) { if (!o[n]) o[n] = r; }); }); return o; }
   function yrOf(d, set) { var s = SETS.filter(function (x) { return x.id === set; })[0]; return (d && d.yr && d.yr[set]) || s.yr; }
 
   // ---------- 照らす ----------
   function colsOf(headers) {
     var h = headers.map(function (x) { return String(x == null ? "" : x).normalize("NFKC").trim(); }), ix = function () { for (var i = 0; i < arguments.length; i++) { var k = h.indexOf(arguments[i]); if (k >= 0) return k; } return -1; };
-    return { code: ix("席種エリアコード", "seat_type_area_cd"), nm: ix("席種エリア管理名", "seat_type_area_control_nm"), nm2: ix("席種エリア表示名", "seat_type_area_disp_nm"), abb: ix("表示略称", "disp_abb"), grp: ix("グループ名", "grp_nm"), park: ix("駐車券フラグ"), color: ix("表示カラーコード", "disp_color_cd"), valid: ix("有効無効フラグ", "valid_flg") };
+    return { code: ix("席種エリアコード", "seat_type_area_cd"), nm: ix("席種エリア管理名", "seat_type_area_control_nm"), nm2: ix("席種エリア表示名", "seat_type_area_disp_nm"), abb: ix("表示略称", "disp_abb"), grp: ix("グループ名", "grp_nm"), park: ix("駐車券フラグ"), color: ix("表示カラーコード", "disp_color_cd"), gate: ix("ゲート用公演種別1", "gate_stage_typ1"), valid: ix("有効無効フラグ", "valid_flg") };
   }
   function canCheck(headers) { var C = colsOf(headers); return C.color >= 0 && (C.nm >= 0 || C.nm2 >= 0) && C.code >= 0; }
   function cell(r, i) { return i < 0 || r[i] == null ? "" : String(r[i]).trim(); }
@@ -172,23 +183,26 @@
     var code = nk(cell(r, C.code)), grp = nk(cell(r, C.grp)), m = code.match(/^[A-Z0-9]{5}([EOPUD])(\d{2})\d{3,}$/), y = m ? +m[2] : 0;
     if (!y) { var g = grp.match(/(?:_|\()(2\d)(?=\D|$)/) || grp.match(/\D(2\d)$/); if (g) y = +g[1]; }
     var ven = /^鈴鹿/.test(grp) ? "s" : /^モテギ/.test(grp) ? "m" : /^S/.test(code) ? "s" : /^M/.test(code) ? "m" : "", park = /^(駐車券|1)$/.test(nk(cell(r, C.park))) || !!(m && m[1] === "P");
-    return { ven: ven, park: park, yr: y, up: !!(m && m[1] === "U"), set: ven === "s" ? (park ? "p" : "s") : ven === "m" ? (park ? "" : "m") : "" };
+    return { ven: ven, park: park, yr: y, up: !!(m && m[1] === "U"), set: ven === "s" ? (park ? "p" : "s") : ven === "m" ? (park ? "mp" : "m") : "" };
   }
   function run(headers, rows, d, opt) {
-    opt = opt || {}; d = d || empty(); var C = colsOf(headers), rules = list(d).map(function (r) { return { r: r, alts: compile(r.words || keysFrom(r.name)) }; }), memo = {};
+    opt = opt || {}; d = d || empty(); var C = colsOf(headers), GR = gateRules(d, "mp"), rules = list(d).filter(function (r) { return !byGate(r.set); }).map(function (r) { return { r: r, alts: compile(r.words || keysFrom(r.name)) }; }), memo = {};
     var res = { C: C, items: [], seen: 0, ok: 0, ng: 0, un: 0, old: 0, inv: 0, out: 0 }, info = rows.map(function (r) { return rowInfo(r, C); }), anyYr = info.some(function (x) { return x.yr; });
     rows.forEach(function (r, ri) {
       if (!cell(r, C.code) && !cell(r, C.nm) && !cell(r, C.nm2)) return;
       if (!opt.inv && C.valid >= 0 && /^(無効|0)$/.test(cell(r, C.valid))) { res.inv++; return; }
       var x = info[ri], raw = cell(r, C.nm) || cell(r, C.nm2), col = cell(r, C.color);
-      if (!x.ven || (x.ven === "m" && x.park)) { res.out++; return; }   // 会場が分からない行・もてぎの駐車券（表が無い。種別と備考で決まる）
+      if (!x.ven || (x.set === "mp" && C.gate < 0)) { res.out++; return; }   // 会場が分からない行・種別の列が無い表のもてぎの駐車券
       if (!opt.old && anyYr && x.yr < yrOf(d, x.set)) { res.old++; return; }
       res.seen++;
-      var k = x.set + "\u0001" + raw, hit = memo[k];
+      var gt = x.set === "mp" ? cell(r, C.gate) : "", k = x.set + "\u0001" + raw + "\u0001" + gt, hit = memo[k];
       if (!hit) {
         var f = nameForm(raw); hit = memo[k] = { f: f, rule: null, why: "決まりがまだ無い席種" };
         if (x.up || f.up) hit.why = "アップグレード券は色の表に無い";
-        else {
+        else if (x.set === "mp") {   // 番号で決まる
+          var g = gateNo(gt); hit.rule = GR[g] || null; hit.gate = g;
+          if (!hit.rule) hit.why = g ? "ゲート用公演種別 " + g + " の決まりがまだ無い" : "ゲート用公演種別１が" + (gt ? "番号ではない" : "空欄");
+        } else {
           var best = 0, top = []; rules.forEach(function (q) { if (q.r.set !== x.set) return; var n = score(q.alts, f); if (n && n > best) { best = n; top = [q.r]; } else if (n && n === best) top.push(q.r); });
           var mine = top.filter(function (q) { return q.mine === "add"; }); if (mine.length) top = mine;   // 同じくらい合うときは、本人が足した決まりを使う
           if (top.length && top.every(function (q) { return q.color.toLowerCase() === top[0].color.toLowerCase(); })) hit.rule = top[0];
@@ -196,10 +210,13 @@
         }
       }
       var it = { ri: ri, set: x.set, nm: raw, seat: hit.f.show || hit.f.full, color: col, rule: hit.rule, up: x.up || hit.f.up };
+      if (x.set === "mp") it.gate = hit.gate || "";
       if (!hit.rule) { it.kind = "un"; it.why = hit.why; res.un++; res.items.push(it); return; }
       if (normColor(col).toLowerCase() === hit.rule.color.toLowerCase()) { res.ok++; return; }
-      var sp = special(hit.f, hit.rule); if (sp) { it.kind = "un"; it.rule = null; it.why = "「" + sp + "」の決まりがまだ無い（" + hit.rule.name + " なら " + hit.rule.color + "）"; res.un++; res.items.push(it); return; }
-      it.kind = "ng"; it.want = hit.rule.color; it.why = hit.rule.name + " は " + hit.rule.color + (hit.rule.cname ? "（" + hit.rule.cname + "）" : ""); res.ng++; res.items.push(it);
+      // もてぎの2輪は、片方のゲートだけでも種別6のままでよい。色は6の色か、向き（13・14）の色（2026-12-23 SHUN）
+      if (x.set === "mp" && hit.gate === "6" && /2輪/.test(nk(raw)) && ["13", "14"].some(function (n) { return GR[n] && GR[n].color.toLowerCase() === normColor(col).toLowerCase(); })) { res.ok++; return; }
+      var sp = x.set === "mp" ? "" : special(hit.f, hit.rule); if (sp) { it.kind = "un"; it.rule = null; it.why = "「" + sp + "」の決まりがまだ無い（" + hit.rule.name + " なら " + hit.rule.color + "）"; res.un++; res.items.push(it); return; }
+      it.kind = "ng"; it.want = hit.rule.color; it.why = (x.set === "mp" ? "種別 " + hit.gate + "（" + hit.rule.name + "）" : hit.rule.name) + " は " + hit.rule.color + (hit.rule.cname ? "（" + hit.rule.cname + "）" : ""); res.ng++; res.items.push(it);
     });
     return res;
   }
@@ -233,5 +250,10 @@
     if (["name", "color", "cname", "words", "memo", "set"].every(function (k) { return b[k] === r[k]; })) delete d.edit[id]; else d.edit[id] = r;
     return true;
   }
-  root.SeatColor = { SETS: SETS, empty: empty, clean: clean, cleanRule: cleanRule, list: list, base: base, yrOf: yrOf, keysFrom: keysFrom, nameForm: nameForm, normColor: normColor, okColor: okColor, colsOf: colsOf, canCheck: canCheck, run: run, toTsv: toTsv, fromText: fromText, setRule: setRule, nk: nk };
+  // 「未反映」から決まりを足すときの、はじめの中身
+  function seed(x) {
+    var o = { set: x.set, name: x.seat.replace(/\s*(観戦券|観覧券|駐車場|駐車券|利用券).*$/, ""), color: normColor(x.color), cname: "", words: "", memo: "" };
+    if (byGate(x.set)) { o.name = x.gate ? "種別 " + x.gate : ""; o.words = x.gate || ""; } return o;
+  }
+  root.SeatColor = { SETS: SETS, byGate: byGate, gateRules: gateRules, seed: seed, empty: empty, clean: clean, cleanRule: cleanRule, list: list, base: base, yrOf: yrOf, keysFrom: keysFrom, nameForm: nameForm, normColor: normColor, okColor: okColor, colsOf: colsOf, canCheck: canCheck, run: run, toTsv: toTsv, fromText: fromText, setRule: setRule, nk: nk };
 })(typeof window !== "undefined" ? window : globalThis);

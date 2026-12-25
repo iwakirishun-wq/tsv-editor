@@ -2901,10 +2901,6 @@ label.fl-it { cursor: pointer; }
               <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><path d="M13.5 3.5l3 3L9 14l-3.3.6L6.3 11l7.2-7.5z"></path></svg></span>
               <span>名前を付けて&#10;保存</span>
             </button>
-            <button class="rb-btn" id="btn-compare" title="元のTSVと変更後(アップロード予定)のTSVを比べて&#10;どの行・セル・列が違うかを表示します" aria-label="TSV差分比較">
-              <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="7" height="16" rx="1"></rect><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"></path></svg></span>
-              <span>TSV差分&#10;比較</span>
-            </button>
             <button class="rb-btn" id="btn-export-filtered" style="display:none" title="フィルターで絞り込んだ行だけを&#10;新しいファイルとして保存します" aria-label="フィルター結果のみを保存">
               <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="13" x2="12" y2="19"></line><polyline points="9 16 12 13 15 16"></polyline></svg></span>
               <span>絞込保存</span>
@@ -3134,16 +3130,6 @@ label.fl-it { cursor: pointer; }
             </button>
           </div>
           <span class="rb-group-label">ヘッダー</span>
-        </div>
-        <!-- Group: 料金表 -->
-        <div class="rb-group">
-          <div class="rb-buttons">
-            <button class="rb-btn" id="btn-ryokin" title="料金表のExcelから作ります&#10;・経路価格スケジュール（TSV）&#10;・席種変更可否確認表（Excel）" aria-label="料金表のExcelから作る">
-              <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="11" height="16" rx="1"></rect><path d="M3 9h11M3 14.5h11M8 4v16"></path><path d="M16.5 12h5M19 9.5l2.5 2.5-2.5 2.5"></path></svg></span>
-              <span>料金表&#10;から作る</span>
-            </button>
-          </div>
-          <span class="rb-group-label">料金表</span>
         </div>
         <!-- Group: HTML出力 -->
         <div class="rb-group">
@@ -3444,8 +3430,9 @@ label.fl-it { cursor: pointer; }
 
         <h2>🔍 機能（右上）</h2>
         <div class="man-btn-section">
-          <div class="man-btn-row"><span class="man-btn-label">機能</span><span class="man-btn-desc">UGチェック・値チェック・マスタ照合・料金表照合・フラグチェック・ゲート・色・色の決まりと、表ごとのチェックを開きます。結果を押すとその行へ移動し、下の ‹ › で次の行へ進めます。くわしい決まりは各画面の「?」。</span></div>
+          <div class="man-btn-row"><span class="man-btn-label">機能</span><span class="man-btn-desc">UGチェック・値チェック・マスタ照合・料金表照合・フラグチェック・ゲート・色、TSV差分比較・料金表から作る・料金表に反映を開きます。席種エリアマスタ・SEJ・一括設定のチェックと色の決まりは「チケット」タブにあります。結果を押すとその行へ移動し、下の ‹ › で次の行へ進めます。くわしい決まりは各画面の「?」。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">チェック表示</span><span class="man-btn-desc">左下のスイッチ。合わないセルに印を付け、備考を全文で見せます。印を押すと理由と「○○に直す」が出ます。▾で出すものを選べます。保存する中身は変わりません。</span></div>
+          <div class="man-btn-row"><span class="man-btn-label">TSV差分比較</span><span class="man-btn-desc">元のTSV（アップロード前）と変更後のTSV（アップロード予定）を比べ、<b>追加・削除・変更された行</b>と、変更セルの<b>元の値→変更後の値</b>（変わった文字を太字）、列ごとの変更件数を表示します。開いているタブも片側に指定できます。キー列（席種エリアコード等）で行を突き合わせ、見つからないときは行順で比較します。create_dt / update_dt / create_user / update_user は除外。結果は「レポートをコピー」「差分TSVをダウンロード」で出せます。</span></div>
         </div>
 
         <h2>📁 ファイルタブ</h2>
@@ -3453,7 +3440,6 @@ label.fl-it { cursor: pointer; }
           <div class="man-btn-row"><span class="man-btn-label">開く</span><span class="man-btn-desc">TSV・CSV・TXT・Excel(.xlsx/.xlsm/.xls)を開く。画面へのドラッグ&amp;ドロップでも可。Excelはシートごとに別タブでTSVへ変換して開き、値は文字列のまま（日付は表示どおり、数値は桁区切りなしの生の値、先頭0も保持）。元のExcelを上書きしないよう保存先は未設定になります。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">保存</span><span class="man-btn-desc">上書き保存（Ctrl+S）。タブの赤い●は未保存の印。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">名前を付けて保存</span><span class="man-btn-desc">ファイル名を指定して別名で保存（Ctrl+Shift+S）。以降の保存は新しい名前になります。</span></div>
-          <div class="man-btn-row"><span class="man-btn-label">TSV差分比較</span><span class="man-btn-desc">元のTSV（アップロード前）と変更後のTSV（アップロード予定）を比べ、<b>追加・削除・変更された行</b>と、変更セルの<b>元の値→変更後の値</b>（変わった文字を太字）、列ごとの変更件数を表示します。開いているタブも片側に指定できます。キー列（席種エリアコード等）で行を突き合わせ、見つからないときは行順で比較します。create_dt / update_dt / create_user / update_user は除外。結果は「レポートをコピー」「差分TSVをダウンロード」で出せます。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">絞込保存</span><span class="man-btn-desc">フィルターで絞り込んだ行だけを別ファイルに保存。</span></div>
         </div>
 
@@ -3477,7 +3463,7 @@ label.fl-it { cursor: pointer; }
           <div class="man-btn-row"><span class="man-btn-label">席種エリアマスタ連携</span><span class="man-btn-desc">席種エリアマスタTSV（英語ヘッダー版／<b>日本語ヘッダー版「NEW席種エリアマスタ一覧」</b>どちらも可）を連携。<b>SEJ設定・価格経路スケジュールのチェック/HTML出力に必須</b>（指定席/エリア/その他の判定・表示略称に使用）。席種コード列に席種名を併記し「グループ名」列を仮想追加、SEJデータには備考差分も表示。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">辞書編集</span><span class="man-btn-desc">列名の日本語変換に使う辞書とヘッダーメモを編集。ヘッダーは開いた時点で辞書により自動的に日本語表示になり、保存時は元の英語に戻ります（手動での切替操作は不要）。今開いているファイルの列が一覧の先頭に出ます。新しい列名の追加も可能。ブラウザに保存されるため、オフラインHTML運用でもそのまま使えます。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">HTML出力</span><span class="man-btn-desc">確認用HTMLを新しいタブに出力。開いているファイルに応じて自動切替: 席種エリアマスタ→検証付き一覧 / SEJデータ→マスタ照合カード / <b>経路価格スケジュール→価格マトリクス</b>（通常価格表とUG差額マトリクスを販売条件ごとに表示。セルにマウスで販売期間）/ <b>席種一括設定→チェックレポート</b>（席種名差分・指定席整合・購入上限数9(初期値)の整合・リセール下限1321・購入限定席種のP混在×複数購入可、を一覧。席種エリアマスタ連携が必須。購入限定席種コードはグリッド上に席種名をゴースト併記）。</span></div>
-          <div class="man-btn-row"><span class="man-btn-label">価格チェック表</span><span class="man-btn-desc">経路価格スケジュール（BO-F-21030）を開いた状態で押すと、販売期間・席種・年齢区分・金額・UG元/差額を一覧化した参照シートを別タブに生成。会員ランクや販売区分はフィルターで絞り込み。元データはそのまま残ります。</span></div>
+          <div class="man-btn-row"><span class="man-btn-label">価格チェック表</span><span class="man-btn-desc">経路価格スケジュール（BO-F-21030）を開いた状態で押すと、販売期間・席種・年齢区分・金額・UG元/差額を一覧化した表を別タブに出します。会員ランクや販売区分はフィルターで絞り込み。UGマトリクスの「編集モード」で直した値は、開いた元のエディタの表に入ります（エディタの画面は閉じずに残してください）。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">カラー表示</span><span class="man-btn-desc">表示カラーコード列の色をセル背景でプレビュー（切替）。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">ゲート表示</span><span class="man-btn-desc">ゲート用公演種別の番号にゲート名を併記。対応表は列ヘッダーのコメントから読み取り（切替）。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">駐車券検査</span><span class="man-btn-desc">エリアコード6桁目P ⇔ 駐車券フラグ1 を検査。✓OK / ✗NG どちらも表示（切替）。</span></div>
@@ -3696,10 +3682,11 @@ label.fl-it { cursor: pointer; }
 /* SC:CORE:START */
 /* 席種カラー: 席種エリアマスタの「表示カラーコード」を、席種ごとの決まりの表と照らす。
    判定だけの部品（通信なし・画面の部品なし）。
-   決まりの表: SHUN 2026-12-24（もてぎ 202512〜／鈴鹿 202610〜／鈴鹿の駐車券 202608〜） */
+   決まりの表: SHUN 2026-12-24（もてぎ 202512〜／鈴鹿 202610〜／鈴鹿の駐車券 202608〜）、2026-12-26（もてぎの駐車券。名前ではなくゲート用公演種別１の番号で決まる） */
 (function (root) {
   "use strict";
   // 種類ごとの表。yr = 何年の公演から見るか（席種エリアコードの年。前の公演は色の決まりが違うので見ない）
+  // by:"gate" の種類は、席種の名前ではなく「ゲート用公演種別１」の番号で当てる（「名前にある言葉」の所に番号を入れる）
   // 1行 = [id, 席種, カラーコード, 色の名前, 名前にある言葉, メモ]。言葉は / で「どれか」、+ で「両方」。空なら席種の名前から作る
   var SETS = [
     { id: "m", name: "もてぎ", since: "202512〜", yr: 26, rows: [
@@ -3726,6 +3713,11 @@ label.fl-it { cursor: pointer; }
       ["m21", "MRM V字コーナー席", "#D70035", "カーマイン", "V字コーナー/VC", ""],
       ["m22", "グリッドウォーク", "#165E83", "あいいろ", "", ""],
       ["m23", "激感エリア", "#0000FF", "あお", "", ""]
+    ] },
+    { id: "mp", name: "もてぎの駐車券", since: "202512〜", yr: 26, by: "gate", rows: [
+      ["mp01", "北ゲート", "#32CD32", "ライム", "13", "ゲート用公演種別 13"],
+      ["mp02", "南ゲート", "#FF6600", "オレンジ", "14", "ゲート用公演種別 14"],
+      ["mp03", "南・北どちらも", "#E6E6E6", "国鉄白色", "6", "ゲート用公演種別 6"]
     ] },
     { id: "s", name: "鈴鹿", since: "202610〜", yr: 27, rows: [
       ["s01", "HCT観戦券(自由席)", "#000000", "くろ", "自由席", ""],
@@ -3855,12 +3847,17 @@ label.fl-it { cursor: pointer; }
     });
     return o;
   }
+  function byGate(set) { return SETS.some(function (s) { return s.id === set && s.by === "gate"; }); }
+  function gateNo(v) { var m = nk(v).match(/^\d+/); return m ? String(+m[0]) : ""; }   // 「14」「14：もてぎ駐車券(南)」→ 14
+  function gatesOf(r) { return (nk(r.words || r.name).match(/\d+/g) || []).map(function (x) { return String(+x); }); }
+  // 番号 → その番号の決まり（本人が足した・直した分が先）。番号で決まる種類だけ
+  function gateRules(d, set) { var o = {}; list(d).forEach(function (r) { if (r.set === set) gatesOf(r).forEach(function (n) { if (!o[n]) o[n] = r; }); }); return o; }
   function yrOf(d, set) { var s = SETS.filter(function (x) { return x.id === set; })[0]; return (d && d.yr && d.yr[set]) || s.yr; }
 
   // ---------- 照らす ----------
   function colsOf(headers) {
     var h = headers.map(function (x) { return String(x == null ? "" : x).normalize("NFKC").trim(); }), ix = function () { for (var i = 0; i < arguments.length; i++) { var k = h.indexOf(arguments[i]); if (k >= 0) return k; } return -1; };
-    return { code: ix("席種エリアコード", "seat_type_area_cd"), nm: ix("席種エリア管理名", "seat_type_area_control_nm"), nm2: ix("席種エリア表示名", "seat_type_area_disp_nm"), abb: ix("表示略称", "disp_abb"), grp: ix("グループ名", "grp_nm"), park: ix("駐車券フラグ"), color: ix("表示カラーコード", "disp_color_cd"), valid: ix("有効無効フラグ", "valid_flg") };
+    return { code: ix("席種エリアコード", "seat_type_area_cd"), nm: ix("席種エリア管理名", "seat_type_area_control_nm"), nm2: ix("席種エリア表示名", "seat_type_area_disp_nm"), abb: ix("表示略称", "disp_abb"), grp: ix("グループ名", "grp_nm"), park: ix("駐車券フラグ"), color: ix("表示カラーコード", "disp_color_cd"), gate: ix("ゲート用公演種別1", "gate_stage_typ1"), valid: ix("有効無効フラグ", "valid_flg") };
   }
   function canCheck(headers) { var C = colsOf(headers); return C.color >= 0 && (C.nm >= 0 || C.nm2 >= 0) && C.code >= 0; }
   function cell(r, i) { return i < 0 || r[i] == null ? "" : String(r[i]).trim(); }
@@ -3868,23 +3865,26 @@ label.fl-it { cursor: pointer; }
     var code = nk(cell(r, C.code)), grp = nk(cell(r, C.grp)), m = code.match(/^[A-Z0-9]{5}([EOPUD])(\d{2})\d{3,}$/), y = m ? +m[2] : 0;
     if (!y) { var g = grp.match(/(?:_|\()(2\d)(?=\D|$)/) || grp.match(/\D(2\d)$/); if (g) y = +g[1]; }
     var ven = /^鈴鹿/.test(grp) ? "s" : /^モテギ/.test(grp) ? "m" : /^S/.test(code) ? "s" : /^M/.test(code) ? "m" : "", park = /^(駐車券|1)$/.test(nk(cell(r, C.park))) || !!(m && m[1] === "P");
-    return { ven: ven, park: park, yr: y, up: !!(m && m[1] === "U"), set: ven === "s" ? (park ? "p" : "s") : ven === "m" ? (park ? "" : "m") : "" };
+    return { ven: ven, park: park, yr: y, up: !!(m && m[1] === "U"), set: ven === "s" ? (park ? "p" : "s") : ven === "m" ? (park ? "mp" : "m") : "" };
   }
   function run(headers, rows, d, opt) {
-    opt = opt || {}; d = d || empty(); var C = colsOf(headers), rules = list(d).map(function (r) { return { r: r, alts: compile(r.words || keysFrom(r.name)) }; }), memo = {};
+    opt = opt || {}; d = d || empty(); var C = colsOf(headers), GR = gateRules(d, "mp"), rules = list(d).filter(function (r) { return !byGate(r.set); }).map(function (r) { return { r: r, alts: compile(r.words || keysFrom(r.name)) }; }), memo = {};
     var res = { C: C, items: [], seen: 0, ok: 0, ng: 0, un: 0, old: 0, inv: 0, out: 0 }, info = rows.map(function (r) { return rowInfo(r, C); }), anyYr = info.some(function (x) { return x.yr; });
     rows.forEach(function (r, ri) {
       if (!cell(r, C.code) && !cell(r, C.nm) && !cell(r, C.nm2)) return;
       if (!opt.inv && C.valid >= 0 && /^(無効|0)$/.test(cell(r, C.valid))) { res.inv++; return; }
       var x = info[ri], raw = cell(r, C.nm) || cell(r, C.nm2), col = cell(r, C.color);
-      if (!x.ven || (x.ven === "m" && x.park)) { res.out++; return; }   // 会場が分からない行・もてぎの駐車券（表が無い。種別と備考で決まる）
+      if (!x.ven || (x.set === "mp" && C.gate < 0)) { res.out++; return; }   // 会場が分からない行・種別の列が無い表のもてぎの駐車券
       if (!opt.old && anyYr && x.yr < yrOf(d, x.set)) { res.old++; return; }
       res.seen++;
-      var k = x.set + "\u0001" + raw, hit = memo[k];
+      var gt = x.set === "mp" ? cell(r, C.gate) : "", k = x.set + "\u0001" + raw + "\u0001" + gt, hit = memo[k];
       if (!hit) {
         var f = nameForm(raw); hit = memo[k] = { f: f, rule: null, why: "決まりがまだ無い席種" };
         if (x.up || f.up) hit.why = "アップグレード券は色の表に無い";
-        else {
+        else if (x.set === "mp") {   // 番号で決まる
+          var g = gateNo(gt); hit.rule = GR[g] || null; hit.gate = g;
+          if (!hit.rule) hit.why = g ? "ゲート用公演種別 " + g + " の決まりがまだ無い" : "ゲート用公演種別１が" + (gt ? "番号ではない" : "空欄");
+        } else {
           var best = 0, top = []; rules.forEach(function (q) { if (q.r.set !== x.set) return; var n = score(q.alts, f); if (n && n > best) { best = n; top = [q.r]; } else if (n && n === best) top.push(q.r); });
           var mine = top.filter(function (q) { return q.mine === "add"; }); if (mine.length) top = mine;   // 同じくらい合うときは、本人が足した決まりを使う
           if (top.length && top.every(function (q) { return q.color.toLowerCase() === top[0].color.toLowerCase(); })) hit.rule = top[0];
@@ -3892,10 +3892,13 @@ label.fl-it { cursor: pointer; }
         }
       }
       var it = { ri: ri, set: x.set, nm: raw, seat: hit.f.show || hit.f.full, color: col, rule: hit.rule, up: x.up || hit.f.up };
+      if (x.set === "mp") it.gate = hit.gate || "";
       if (!hit.rule) { it.kind = "un"; it.why = hit.why; res.un++; res.items.push(it); return; }
       if (normColor(col).toLowerCase() === hit.rule.color.toLowerCase()) { res.ok++; return; }
-      var sp = special(hit.f, hit.rule); if (sp) { it.kind = "un"; it.rule = null; it.why = "「" + sp + "」の決まりがまだ無い（" + hit.rule.name + " なら " + hit.rule.color + "）"; res.un++; res.items.push(it); return; }
-      it.kind = "ng"; it.want = hit.rule.color; it.why = hit.rule.name + " は " + hit.rule.color + (hit.rule.cname ? "（" + hit.rule.cname + "）" : ""); res.ng++; res.items.push(it);
+      // もてぎの2輪は、片方のゲートだけでも種別6のままでよい。色は6の色か、向き（13・14）の色（2026-12-23 SHUN）
+      if (x.set === "mp" && hit.gate === "6" && /2輪/.test(nk(raw)) && ["13", "14"].some(function (n) { return GR[n] && GR[n].color.toLowerCase() === normColor(col).toLowerCase(); })) { res.ok++; return; }
+      var sp = x.set === "mp" ? "" : special(hit.f, hit.rule); if (sp) { it.kind = "un"; it.rule = null; it.why = "「" + sp + "」の決まりがまだ無い（" + hit.rule.name + " なら " + hit.rule.color + "）"; res.un++; res.items.push(it); return; }
+      it.kind = "ng"; it.want = hit.rule.color; it.why = (x.set === "mp" ? "種別 " + hit.gate + "（" + hit.rule.name + "）" : hit.rule.name) + " は " + hit.rule.color + (hit.rule.cname ? "（" + hit.rule.cname + "）" : ""); res.ng++; res.items.push(it);
     });
     return res;
   }
@@ -3929,7 +3932,12 @@ label.fl-it { cursor: pointer; }
     if (["name", "color", "cname", "words", "memo", "set"].every(function (k) { return b[k] === r[k]; })) delete d.edit[id]; else d.edit[id] = r;
     return true;
   }
-  root.SeatColor = { SETS: SETS, empty: empty, clean: clean, cleanRule: cleanRule, list: list, base: base, yrOf: yrOf, keysFrom: keysFrom, nameForm: nameForm, normColor: normColor, okColor: okColor, colsOf: colsOf, canCheck: canCheck, run: run, toTsv: toTsv, fromText: fromText, setRule: setRule, nk: nk };
+  // 「未反映」から決まりを足すときの、はじめの中身
+  function seed(x) {
+    var o = { set: x.set, name: x.seat.replace(/\s*(観戦券|観覧券|駐車場|駐車券|利用券).*$/, ""), color: normColor(x.color), cname: "", words: "", memo: "" };
+    if (byGate(x.set)) { o.name = x.gate ? "種別 " + x.gate : ""; o.words = x.gate || ""; } return o;
+  }
+  root.SeatColor = { SETS: SETS, byGate: byGate, gateRules: gateRules, seed: seed, empty: empty, clean: clean, cleanRule: cleanRule, list: list, base: base, yrOf: yrOf, keysFrom: keysFrom, nameForm: nameForm, normColor: normColor, okColor: okColor, colsOf: colsOf, canCheck: canCheck, run: run, toTsv: toTsv, fromText: fromText, setRule: setRule, nk: nk };
 })(typeof window !== "undefined" ? window : globalThis);
 /* SC:CORE:END */
 /* CK:CORE:START */
@@ -3962,8 +3970,11 @@ label.fl-it { cursor: pointer; }
     }
     return { d: has["南"] && has["北"] ? "北・南" : has["南"] ? "南" : has["北"] ? "北" : "", not: not };
   }
+  // もてぎの駐車券の色は「色の決まり」で変えられる。colors = { 番号: 決まり }
+  function dirs(colors) { var o = {}; Object.keys(DIR).forEach(function (k) { var g = DIR[k].gate, r = colors && colors[g]; o[k] = { gate: g, color: r ? r.color.toLowerCase() : DIR[k].color }; }); return o; }
+  function rulesFor(colors) { var D = dirs(colors), by = {}; Object.keys(D).forEach(function (k) { by[D[k].gate] = D[k].color; }); return RULES.map(function (x) { var c = by[(x[1].match(/^\d+/) || [""])[0]]; return [x[0], x[1], c || x[2]]; }); }
   function run(t, opt) {
-    opt = opt || {}; var C = colsOf(t.headers), out = [], seen = 0, target = 0, okN = 0, inv = 0, spell = {};
+    opt = opt || {}; var C = colsOf(t.headers), DR = dirs(opt.colors), out = [], seen = 0, target = 0, okN = 0, inv = 0, spell = {};
     t.rows.forEach(function (r) { var c = cell(r, C.color), l = c.toLowerCase(); if (c) { var o = spell[l] || (spell[l] = {}); o[c] = (o[c] || 0) + 1; } });
     var sp = function (l) { var o = spell[l]; return o ? Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0] : l; };   // その表で多い書き方（大文字・小文字）に合わせる
     t.rows.forEach(function (r, ri) {
@@ -3977,19 +3988,19 @@ label.fl-it { cursor: pointer; }
       if (ven === "もてぎ" && (park || /^(6|13|14)$/.test(g))) {
         var x = dirOf(cell(r, C.memo)); dir = x.d; if (dir) src = "備考は" + (dir === "北・南" ? "北・南どちらでも" : dir + "ゲート");
         else if (!x.not) { var m = nm.match(/([南北])(?:駐車|ゲート)/); if (m) { dir = m[1]; src = "名前に「" + dir + "」"; } }
-        D = DIR[dir];
+        D = DR[dir];
       }
       if (D) {
         // もてぎの2輪駐車券は、備考が片方のゲートでも種別6（場内）のままでよい。色は6の灰色か、向きの色
-        if (g === "6" && dir !== "北・南" && /2輪/.test(nm)) D = { gate: "6", color: cl === D.color ? D.color : "#e6e6e6" };
-        hit = true; var op = dir === "南" ? DIR["北"] : dir === "北" ? DIR["南"] : null, rev = op && g === op.gate && cl === op.color, wr = rev ? "備考の方が違うかも" : "";
+        if (g === "6" && dir !== "北・南" && /2輪/.test(nm)) D = { gate: "6", color: cl === D.color ? D.color : DR["北・南"].color };
+        hit = true; var op = dir === "南" ? DR["北"] : dir === "北" ? DR["南"] : null, rev = op && g === op.gate && cl === op.color, wr = rev ? "備考の方が違うかも" : "";
         if (g !== D.gate) put(C.gate, D.gate, wr || (g === "" || (op && g === op.gate) ? "" : g === "6" ? "6（場内）のままかも" : "ほかの同じ向きは" + D.gate));
-        if (cl !== D.color) put(C.color, sp(D.color), wr || (op && cl === op.color ? "" : (D.gate === "6" ? "ほかの種別6は" : "ほかの同じ向きは") + CNAME[D.color]));
+        if (cl !== D.color) put(C.color, sp(D.color), wr || (op && cl === op.color ? "" : (D.gate === "6" ? "ほかの種別6は" : "ほかの同じ向きは") + (CNAME[D.color] || D.color)));
       } else {
         var edu = ven === "鈴鹿" && park && /交通教育/.test(nm);
         if (edu) { hit = true; src = "名前に「交通教育センター」"; if (g !== "15") put(C.gate, "15", ""); }
-        var e = edu ? COLOR["15"] : (ven === "もてぎ" && /^1[34]$/.test(g)) || (ven === "鈴鹿" && /^(15|25)$/.test(g)) ? COLOR[g] : "";
-        if (e) { hit = true; if (!src) src = "備考に向きなし・種別 " + g + "＝" + GATE[g][0]; if (cl !== e) put(C.color, sp(e), (g === "13" && cl === COLOR["14"]) || (g === "14" && cl === COLOR["13"]) ? "" : "ほかの " + (edu ? "15" : g) + " は" + CNAME[e]); }
+        var e = edu ? COLOR["15"] : (ven === "もてぎ" && /^1[34]$/.test(g)) || (ven === "鈴鹿" && /^(15|25)$/.test(g)) ? (ven === "もてぎ" ? DR[g === "13" ? "北" : "南"].color : COLOR[g]) : "";
+        if (e) { hit = true; if (!src) src = "備考に向きなし・種別 " + g + "＝" + GATE[g][0]; if (cl !== e) put(C.color, sp(e), ven === "もてぎ" && cl === DR[g === "13" ? "南" : "北"].color ? "" : "ほかの " + (edu ? "15" : g) + " は" + (CNAME[e] || e)); }
       }
       var hasG = fs.some(function (f) { return f.c === C.gate; }), hasC = fs.some(function (f) { return f.c === C.color; });
       if (!hasG) {   // 向きと関係なく、番号そのものがおかしい（直す値は決められないので今の値のまま出す）
@@ -4002,7 +4013,7 @@ label.fl-it { cursor: pointer; }
     });
     return { C: C, items: out, seen: seen, target: target, ok: okN, inv: inv };
   }
-  root.GateCheck = { GATE: GATE, RULES: RULES, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run };
+  root.GateCheck = { GATE: GATE, RULES: RULES, rulesFor: rulesFor, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run };
 })(typeof window !== "undefined" ? window : globalThis);
 /* 操作見本用のダミーデータ（実在の公演・価格ではありません） */
 window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会場座席コード\t券種コード\t券種名\t販売価格区分\t会員ランク区分\t会員ランク名\t販売経路区分\t前売価格\t当日価格\t販売開始日時\t販売終了日時\tアップグレード該当フラグ\tアップグレード元席種エリアコード\tアップグレード元席種エリア名\tアップグレード元会場座席コード\tアップグレード元券種コード\tアップグレード元券種名\nS001\tS指定席\tRESV01\tK01\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK02\t子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5000\t5300\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK03\t幼児\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4200\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5300\t5600\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t13000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nX005\tX席\tRESV05\tK10\t大人\t会員\t会員ランクA\t会員ランクA\t店頭\t25000\t25000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nP007\tPERIOD元\tRESV07\tK12\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 21:00\t\t\t\t\t\t\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/10 21:00\t\t\t\t\t\t\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t30000\t31000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t3000\t3200\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK02\t子供\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK03\t幼児\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t999999\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK07\t3歳以上共通\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t500\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tE010\t自由エリア\tRESV10\tK15\t大人\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tX005\tX席\tRESV05\tK10\t大人\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t2000\t2026/06/01 11:00\t2026/07/10 21:00\t該当\tP007\tPERIOD元\tRESV07\tK12\t大人\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t22000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tV004\tVC-2\tRESV04\tK09\t大人", "master": "追加更新\t席種エリアコード\t席種エリア管理名\t席種エリア表示名\t表示略称\tグループ名\t指定席自由席区分\t席種在庫管理種別\t入場可能フラグ\tボックス席フラグ\t席数\t駐車券フラグ\t車両番号登録フラグ\t駐車券連携フラグ\t単日入場フラグ\t位置種別\t表示カラーコード\t備考\t席種グループ名1\t席種グループ名２\tゲート用公演種別１\t特典フラグ\t席種連番\t外部在庫状況表示対象フラグ\t外部在庫状況表示並び順\t入場ゲートエリア\tフロント決済画面表示フラグ\tPPVフラグ\tPPV視聴URL\tPPVフロント表示内容\t有効無効フラグ\n\tS001\tS指定席\tS指定席\tS席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#2a78d6\t※見本の備考です\tS席\tS席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tA002\tAエリア席\tAエリア席\tA席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#1baf7a\t\tA席\tA席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tF003\t自由席(3日通し前売)\t自由席(3日通し前売)\t自由席\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#d8d7d0\t※見本：3日間有効\t自由席\t自由席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tV004\tVC-2\tVC-2\tVC-2\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#4a3aa7\t\tVC-2\tVC-2\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tX005\tX席\tX席\tX席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eda100\t\tX席\tX席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tY006\tY席\tY席\tY席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e87ba4\t\tY席\tY席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP007\tPERIOD元\tPERIOD元\tP元\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eb6834\t\tP元\tP元\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP008\tPERIOD先\tPERIOD先\tP先\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e34948\t\tP先\tP先\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tZ009\tZ席\tZ席\tZ席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#008300\t\tZ席\tZ席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tE010\t自由エリア\t自由エリア\t自由\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#8a8a8a\t\t自由\t自由\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効"};
@@ -4243,11 +4254,14 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
 
   // ---- 席種エリアマスタ: 備考の入場ゲート・種別・色を全行照らす ----
   function gateTab() { var t = T(), ok = function (x) { return !x.made && window.GateCheck.canCheck(x); }; return t && ok(t) ? t : S.tabs.filter(ok)[0] || null; }
+  function mpColors() { return window.SeatColor.gateRules(colorRules(), "mp"); }   // もてぎの駐車券の、番号ごとの色
+  // もてぎの駐車券の色は番号で決まる。備考から番号そのものを直す行は、ゲートの案の方を使う（古い番号の色にしない）
+  function gateFirst(t, g, C, y) { return y.set === "mp" && !!g && g.fields.some(function (f) { return f.c === C.gate && f.val && f.val !== cell(t.rows[g.ri], f.c); }); }
   function gateProp(t, inv) {
-    var r = window.GateCheck.run(t, { inv: inv }), G = new Map(), k = 0, sc = colorRun(t, { inv: inv }), by = {}; r.color = sc;
+    var r = window.GateCheck.run(t, { inv: inv, colors: mpColors() }), G = new Map(), k = 0, sc = colorRun(t, { inv: inv }), by = {}; r.color = sc;
     if (sc) {   // 席種カラーの表に決まりがある行は、そちらの色を使う
       r.items.forEach(function (x) { by[x.ri] = x; });
-      sc.items.forEach(function (y) { if (y.kind !== "ng") return; var x = by[y.ri], C = r.C; if (!x) { var row = t.rows[y.ri]; x = by[y.ri] = { ri: y.ri, grp: cell(row, C.grp) || "（グループなし）", nm: cell(row, C.nm) || cell(row, C.code), code: cell(row, C.code), src: "", fields: [] }; r.items.push(x); } x.fields = x.fields.filter(function (f) { return f.c !== C.color; }); x.fields.push({ c: C.color, val: y.want, why: "" }); x.src = [x.src, y.why].filter(Boolean).join("・"); });
+      sc.items.forEach(function (y) { if (y.kind !== "ng") return; var x = by[y.ri], C = r.C; if (gateFirst(t, x, C, y)) return; if (!x) { var row = t.rows[y.ri]; x = by[y.ri] = { ri: y.ri, grp: cell(row, C.grp) || "（グループなし）", nm: cell(row, C.nm) || cell(row, C.code), code: cell(row, C.code), src: "", fields: [] }; r.items.push(x); } x.fields = x.fields.filter(function (f) { return f.c !== C.color; }); x.fields.push({ c: C.color, val: y.want, why: "" }); x.src = [x.src, y.why].filter(Boolean).join("・"); });
       r.items.sort(function (a, b) { return a.ri - b.ri; });
     }
     r.items.forEach(function (x) {
@@ -4261,7 +4275,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     var r = p.gate, a = r.seen.toLocaleString() + "行を見て、決まりに当てはまる " + r.target.toLocaleString() + "行を照らしました", sc = r.color;
     if (sc) a += "<br>席種カラー: ✓ " + sc.ok.toLocaleString() + " ・ ✕ " + sc.ng.toLocaleString() + " ・ 未反映 " + sc.un.toLocaleString() + (sc.old ? " ・ 前の年の公演 " + sc.old.toLocaleString() + "行は見ていません" : "");
     return '<p class="small muted pr-notes">' + a + "</p>" + (t ? '<div class="pr-gt"><button type="button" data-pr="regate">↻ もう一度</button><button type="button" data-pr="colors">色の決まり</button>' + (r.inv || p.inv ? '<button type="button" data-pr="inv" aria-pressed="' + !!p.inv + '">' + (p.inv ? "無効の行をはずす" : "無効の行も見る（" + r.inv.toLocaleString() + "）") + "</button>" : "") + "</div>" : "") +
-      '<details class="fold"><summary>ゲートの決まり</summary><table class="pr-rule">' + window.GateCheck.RULES.map(function (x) { return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + sw(x[2]) + esc(x[2]) + "</td></tr>"; }).join("") + '</table><p class="small muted">会場と違う番号・原紙に無い番号・駐車券の空欄・色の形も見ます</p></details>';
+      '<details class="fold"><summary>ゲートの決まり</summary><table class="pr-rule">' + window.GateCheck.rulesFor(mpColors()).map(function (x) { return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + sw(x[2]) + esc(x[2]) + "</td></tr>"; }).join("") + '</table><p class="small muted">会場と違う番号・原紙に無い番号・駐車券の空欄・色の形も見ます</p></details>';
   }
   function gateAgain(p, t) { var inv = p.inv; if (p.page) return showGate(t, inv); K.dropGate(t); K.addProp(gateProp(t, inv)); }
   function openGate() {
@@ -4635,8 +4649,9 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
       if (lv !== "un" && (!o.row[ri] || lv === "ng")) o.row[ri] = lv;
     };
     var cr = colorRun(t); o.color = cr;
-    if (cr) cr.items.forEach(function (x) { if (x.kind === "ng") put(x.ri, cr.C.color, "ng", "色", x.why, { fix: x.want, rule: x.rule.id }); });
-    if (window.GateCheck.canCheck(t)) { var g = window.GateCheck.run(t, {}), known = {}; if (cr) cr.items.forEach(function (x) { if (x.kind === "ng") known[x.ri] = 1; });
+    var g = window.GateCheck.canCheck(t) ? window.GateCheck.run(t, { colors: mpColors() }) : null, gBy = {}, known = {}; if (g) g.items.forEach(function (x) { gBy[x.ri] = x; });
+    if (cr) cr.items.forEach(function (x) { if (x.kind !== "ng" || (g && gateFirst(t, gBy[x.ri], g.C, x))) return; known[x.ri] = 1; put(x.ri, cr.C.color, "ng", "色", x.why, { fix: x.want, rule: x.rule.id }); });
+    if (g) {
       g.items.forEach(function (x) { x.fields.forEach(function (f) { var old = cell(t.rows[x.ri], f.c), isC = f.c === g.C.color; if (isC && known[x.ri]) return; var fix = f.val !== old ? f.val : null; put(x.ri, f.c, f.why ? "na" : "ng", isC ? "色" : "ゲート", [x.src, fix != null ? (isC ? "" : "種別 ") + (old || "空欄") + " → " + fix : "", f.why].filter(Boolean).join("・"), { fix: fix }); }); }); }
     vcRun(t).items.forEach(function (x) { put(x.ri, x.c, x.lv === "ng" ? "ng" : "na", VC_KIND[x.kind], x.why); });
     if (t.kind === "price") { var m = syncMaster(t), r = m && syncCompare(t, m, (S.sync && S.sync.nm) || "ctrl"), KS = { miss: ["ng", "マスタにない"], name: ["ng", "名前が違う"], off: ["na", "無効の席種"] };
@@ -4680,10 +4695,10 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     S.tabs.forEach(function (t) { t.mkOld = true; }); queueMarks(0); if ($("crOut")) renderColors(); if ($("ckOut")) renderChecks();
     toast(ok ? msg : msg + "\nこの画面では残せません。「書き出す」でファイルに残してください", ok ? 0 : 7000);
   }
-  function ruleFrom(x) { return { set: x.set, name: x.seat.replace(/\s*(観戦券|観覧券|駐車場|駐車券|利用券).*$/, ""), color: window.SeatColor.normColor(x.color), cname: "", words: "", memo: "" }; }
+  function ruleFrom(x) { return window.SeatColor.seed(x); }
   function openColors() {
-    if (!S.cr) { var t = T(), r = t && colorRun(t), n = {}; if (r) r.items.forEach(function (x) { n[x.set] = (n[x.set] || 0) + 1; }); S.cr = { set: ["m", "s", "p"].sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); })[0], q: "" }; if (!r) S.cr.set = "m"; }
-    openSheet("色の決まり", '<div id="crOut"></div>', { page: true, help: "席種エリアマスタの表示カラーコードを、この表と照らします。席種の名前に「言葉」が入っている行に当てはめ、いちばん長く合う決まりを使います。表に無い席種は「未反映」です。直した分はこのブラウザに残ります。ほかの端末や配布版へは「書き出す」「読み込む」で移せます。" });
+    if (!S.cr) { var t = T(), r = t && colorRun(t), n = {}; if (r) r.items.forEach(function (x) { n[x.set] = (n[x.set] || 0) + 1; }); S.cr = { set: window.SeatColor.SETS.map(function (s) { return s.id; }).sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); })[0], q: "" }; if (!r) S.cr.set = "m"; }
+    openSheet("色の決まり", '<div id="crOut"></div>', { page: true, help: "席種エリアマスタの表示カラーコードを、この表と照らします。席種の名前に「言葉」が入っている行に当てはめ、いちばん長く合う決まりを使います。もてぎの駐車券だけは、ゲート用公演種別１の番号で決まります。表に無い席種は「未反映」です。直した分はこのブラウザに残ります。ほかの端末や配布版へは「書き出す」「読み込む」で移せます。" });
     renderColors();
   }
   function renderColors() {
@@ -4703,10 +4718,14 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     openSheet(cur ? "色の決まりを直す" : "色の決まりを足す", '<label class="field"><span>種類</span><select id="ruS"' + (cur ? " disabled" : "") + ">" + SC.SETS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === v.set ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</select></label>" +
       '<label class="field"><span>席種</span><input id="ruN" type="text" value="' + esc(v.name) + '" placeholder="例 V2席" autocomplete="off"' + (v.name ? "" : " autofocus") + '></label><div class="ru-c"><label class="field"><span>カラーコード</span><input id="ruC" type="text" value="' + esc(v.color) + '" placeholder="#FFFF00" autocomplete="off" spellcheck="false"></label><input id="ruP" type="color" aria-label="色を選ぶ" value="' + (SC.okColor(v.color) ? v.color.toLowerCase() : "#ffffff") + '"><label class="field"><span>色の名前</span><input id="ruM" type="text" value="' + esc(v.cname) + '" placeholder="きいろ" autocomplete="off"></label></div>' +
       '<label class="field"><span>メモ</span><input id="ruO" type="text" value="' + esc(v.memo) + '" autocomplete="off"></label>' +
-      '<details class="fold"' + (cur && cur.words ? " open" : "") + '><summary>名前にある言葉</summary><input id="ruW" type="text" value="' + esc(v.words) + '" autocomplete="off" aria-label="名前にある言葉"><p class="small muted">空なら席種の名前で探します。「/」でどれか、「+」で両方。例 V2+車いす</p></details>' +
+      '<details class="fold"' + ((cur && cur.words) || SC.byGate(v.set) ? " open" : "") + '><summary id="ruWt"></summary><input id="ruW" type="text" value="' + esc(v.words) + '" autocomplete="off" aria-labelledby="ruWt"><p class="small muted" id="ruWn"></p></details>' +
       '<p class="small" id="ruH" role="status"></p><div class="row"><button type="button" class="primary" data-sact="ru-ok">決定</button>' + (cur ? cur.mine === "add" ? '<button type="button" data-sact="ru-del">消す</button>' : '<button type="button" data-sact="ru-off">' + (cur.off ? "使う" : "使わない") + "</button>" + (cur.mine === "edit" ? '<button type="button" class="ghost" data-sact="ru-back">元に戻す</button>' : "") : "") + "</div>");
     $("ruP").addEventListener("input", function () { $("ruC").value = this.value.toUpperCase(); ruHit(); });
-    ["ruN", "ruC", "ruW", "ruS"].forEach(function (id) { $(id).addEventListener("input", ruHit); }); ruHit();
+    ["ruN", "ruC", "ruW", "ruS"].forEach(function (id) { $(id).addEventListener("input", ruHit); }); $("ruS").addEventListener("input", ruKind); ruKind(); ruHit();
+  }
+  function ruKind() {   // 種類によって、名前の言葉で当てるか、種別の番号で当てるかが変わる
+    var g = window.SeatColor.byGate($("ruS").value); $("ruWt").textContent = g ? "ゲート用公演種別１の番号" : "名前にある言葉";
+    $("ruWn").textContent = g ? "「/」でどれか。例 13" : "空なら席種の名前で探します。「/」でどれか、「+」で両方。例 V2+車いす"; if (g) $("ruW").closest("details").open = true;
   }
   function ruVal() { return { set: $("ruS").value, name: $("ruN").value, color: $("ruC").value, cname: $("ruM").value, words: $("ruW").value, memo: $("ruO").value }; }
   function ruMake() {   // いまの入力を重ねた決まり
@@ -4721,6 +4740,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
   }
   sheetHandlers["ru-ok"] = function () {
     var v = ruVal(), SC = window.SeatColor, x = ruMake(); if (!x) { toast(!v.name.trim() ? "席種を入れてください" : "カラーコードは #と6けたで入れてください（例 #FFFF00）"); $(v.name.trim() ? "ruC" : "ruN").focus(); return; }
+    if (SC.byGate(v.set) && !/\d/.test(v.words.normalize("NFKC") || v.name.normalize("NFKC"))) { toast("ゲート用公演種別１の番号を入れてください（例 13）"); $("ruW").focus(); return; }
     if (!RU.cur && SC.list(colorRules()).some(function (r) { return r.set === x.r.set && SC.nk(r.name) === SC.nk(x.r.name); })) { toast("同じ名前の席種がもうあります。一覧から直してください", 4000); return; }
     if (S.cr) S.cr.set = x.r.set; closeSheet(); saveRules(x.d, RU.cur ? "色の決まりを直しました" : "色の決まりを足しました");
   };
@@ -18884,6 +18904,10 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
           try { res = JSON.parse(d.res); } catch (err) { res = { ok: false, error: "アプリ本体の応答を読み取れません" }; }
           cb(res);
         });
+        /* 別タブで開いているとき: 未反映の入力が残ったまま閉じる・読み込み直すなら、ブラウザに確認を出させる */
+        window.addEventListener("beforeunload", function (e) {
+          if (window.opener && on && dirtyRows().length) { e.preventDefault(); e.returnValue = ""; }
+        });
         /* アプリ側の「閉じる」: すぐ受け付けを返し、未反映の入力の確認が済んでから閉じてよいかを返す */
         window.addEventListener("message", function (e) {
           var d = e.data;
@@ -19669,7 +19693,30 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         });
       }
 
-      // 価格チェック表をアプリ内の全画面の枠（同一オリジンの iframe）で開く（全環境。2026-10-15 はGAS版用、2026-10-29 からGitHub版・デスクトップ版も）。
+      // 価格チェック表は、いつも別タブに出す（2026-12-26 SHUN）。別タブの中でも編集でき、直した値は開いた元のこの画面に入る（postMessage）。
+      // 開いた元とのつながりが切れる環境（GAS版・デスクトップ版）と、ブラウザに別タブを止められたときだけ、アプリ内の枠で開く。
+      const _priceCheckTabs = [];
+      function _openPriceCheck(html, url, names, withEdit) {
+        // 閉じられた別タブの分だけ片付ける（開いている間は、別タブの再読み込みができるように残す）
+        for (let i = _priceCheckTabs.length - 1; i >= 0; i--) {
+          let gone = true;
+          try { gone = _priceCheckTabs[i].w.closed; } catch (_) { gone = true; }
+          if (gone) { URL.revokeObjectURL(_priceCheckTabs[i].url); _priceCheckTabs.splice(i, 1); }
+        }
+        const inApp = !!hpIsGas() || /TSVEditorDesktop/.test(navigator.userAgent);
+        let w = null;
+        if (!inApp) { try { w = window.open(url, "_blank"); } catch (_) { w = null; } }
+        if (!w) {
+          _openPriceCheckInApp(html, url, names, withEdit);
+          if (!inApp) setStatus("別タブを開けなかったので、この画面に出しました。ブラウザでポップアップを許可すると別タブに出ます");
+          return;
+        }
+        _priceCheckTabs.push({ w, url });
+        if (withEdit) _ugMxEditRegisterWin(w);
+        setStatus(`価格チェック表を別タブに出しました（${names}）`);
+      }
+
+      // 価格チェック表をアプリ内の全画面の枠（同一オリジンの iframe）で開く（GAS版・デスクトップ版と、別タブを開けなかったとき）。
       // 編集モードは枠の親（このアプリ）と postMessage でやり取りするので、ポップアップのつながりに依存しない。
       // 表示・印刷用には「別タブで開く」も残す（別タブでは編集モードは使えない場合がある）。
       // 枠の中身は srcdoc で渡す（サンドボックス内の iframe では Blob URL の読み込みが拒否されエラーページになるため）。
@@ -20065,7 +20112,7 @@ ${_sortableTable(labels, rowsHtml)}` };
           // 2026-10-15 は GAS版だけにしていたが、2026-10-29 SHUN要望で GitHub版（デスクトップ版）でも使えるようにした。
           // どの環境でもアプリ内の枠（_openPriceCheckInApp）で開き、親（このアプリ）と postMessage でやり取りする
           const editBar = `<div class="mxe-bar" id="mxe-bar" data-sid="${escHtml(_ugMxEditNewSid())}" data-cutoff="${dayCutoff == null ? "" : dayCutoff}" data-filtered="${isFiltered ? "1" : "0"}">`
-            + `<label class="mxe-toggle"><input type="checkbox" id="mxe-on"> ✏ 編集モード</label>`
+            + `<label class="mxe-toggle" title="ここで直した値は、エディタの表に入ります"><input type="checkbox" id="mxe-on"> ✏ 編集モード</label>`
             + `<span class="mxe-tools" id="mxe-tools" style="display:none"><button type="button" id="mxe-undo" title="アプリ本体の「元に戻す」と同じ（直前の操作を1つ戻す）">↶ 元に戻す（Ctrl+Z）</button>`
             + `<button type="button" id="mxe-prevng" title="前のNGセルへ（Shift+F8）">▲ 前のNG</button><button type="button" id="mxe-nextng" title="次のNGセルへ（F8）">▼ 次のNG</button>`
             + `<button type="button" id="mxe-export" class="mxe-primary" title="アプリ本体のデータ全件（通常行・UG行・特別条件行）を、元の列順・文字コード・改行でTSV出力します">📥 修正済みTSVを出力</button></span>`
@@ -20221,8 +20268,8 @@ ${issueHtml}
         // noopener指定だとBlob URLを新規タブが読み込めず、PDF印刷保存が空（0KB）になる不具合があるため外す
         // GAS版では Google 側のページ設定でポップアップと元画面のつながり（window.opener）が切れ、
         // 券種別マトリクスの編集モードが「使えません」になる（2026-10-15 SHUN報告）。GAS版はアプリ内の枠で開く。
-        // 2026-10-29: GitHub版・デスクトップ版でも編集モードを使えるよう、全環境でアプリ内の枠で開く（ポップアップブロックの影響も受けない）
-        _openPriceCheckInApp(html, url, order.map(k => tabLabels[k]).join("・"), !!sections.matrix);
+        // 2026-12-26: GitHub版はいつも別タブ（編集もそのまま使える）。GAS版・デスクトップ版だけアプリ内の枠
+        _openPriceCheck(html, url, order.map(k => tabLabels[k]).join("・"), !!sections.matrix);
       }
 
       // 価格チェック用HTML文書（1タブ＝サブタブ切替）。ヘッダー固定・条件セレクタ付き。
@@ -23647,13 +23694,12 @@ ${findings.length
     </script>
     <script>
       (function () {
-        var b = document.getElementById("btn-compare");
-        if (!b) return;
         function cell(v) {
           v = String(v == null ? "" : v);
           return /[\t\r\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
         }
-        b.addEventListener("click", function () {
+        // 「機能」の「TSV差分比較」から開く
+        window.TsvCompare.start = function () {
           window.TsvCompare.open({
             getCurrentTab: function () {
               try {
@@ -23666,7 +23712,7 @@ ${findings.length
               } catch (e) { return null; }
             }
           });
-        });
+        };
       })();
     </script>
     <script>
@@ -23762,7 +23808,8 @@ ${findings.length
     pref: pref, openOpenSheet: function () { act("open"); }, editing: function () { return state.isEditing; }, alias: function () { return _jpAlias(); }, rowNo: function (ri) { return ri + 1; },   // 画面の左端の行番号に合わせる
     applyMulti: function (t, op) { saveUndo(); state.undoStack[state.undoStack.length - 1]._ck = op; op.cells.forEach(function (c) { state.data[c[0]][c[1]] = c[3]; }); markDirty(); _visibleRowsCache = null; if (Object.keys(state.columnFilters).length) applyFilters(); redraw(); },
     saveFile: async function (n, x) { _downloadBlob(x, n); return "ok"; }, dropGate: function () {}, addProp: function () {}, rebuildProp: function () {}, retryParts: function () {},
-    hide: ["remark", "pm-conv", "seat", "chat"]
+    // この版に無いもの ＋ 上のボタンに出ているもの（席種エリアマスタ・SEJ・一括設定のチェック、色の決まり、一時保存、ヘルプ）。同じものを2か所に出さない
+    hide: ["remark", "pm-conv", "seat", "chat", "master", "sej", "ikkatsu", "colors", "bk", "about"]
   });
   async function copyText(x, ok) { try { await navigator.clipboard.writeText(x); toast(ok || "コピーしました"); } catch (e) { toast("コピーできませんでした"); } }
   function demo() {
@@ -23770,7 +23817,7 @@ ${findings.length
     loadTextAsFile(D.master, "見本_席種エリアマスタ（ダミー）.tsv"); loadTextAsFile(D.price, "見本_経路価格スケジュール_変更前（ダミー）.tsv"); loadTextAsFile(o.join("\n"), "見本_経路価格スケジュール_変更後（ダミー）.tsv"); toast("見本を3つ開きました");
   }
   function act(a, el) {
-    var b = { open: "btn-open", diff: "btn-compare", about: "btn-manual" }[a]; if (b) { $id(b).click(); return; }
+    var b = { open: "btn-open", about: "btn-manual" }[a]; if (b) { $id(b).click(); return; } if (a === "diff") return window.TsvCompare.start();
     if (a === "bk") return bkOpenInfo(); if (a === "demo") return demo();
     if (a === "copy-all") { var t = T(); if (!t) return act("open"); return copyText([t.headers.join("\t")].concat(t.rows.map(function (r) { return r.slice(0, t.headers.length).join("\t"); })).join("\n"), "表全体をコピーしました（" + t.rows.length + "行）"); }
     if (a === "vis") return setVis("on", !S.vis.on); if (a === "vis-opt") return openVis();
@@ -24647,7 +24694,6 @@ function ryokinBook(M, mx, normal) { // normal: 通常価格のシートに出�
     if (e.key === "Tab") { var L = [].filter.call(ov.querySelectorAll("button,select,input,textarea,summary,[tabindex='0']"), function (x) { return !x.disabled && x.offsetParent; }); if (!L.length) return; var a = document.activeElement, i = L.indexOf(a); if (e.shiftKey ? i <= 0 : i === L.length - 1 || i < 0) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); } }
   }, true);
   window.RyokinUI = { open: open };
-  var btn = document.getElementById("btn-ryokin"); if (btn) btn.addEventListener("click", open);
 })();
 /* RK:JS:END */
     </script>

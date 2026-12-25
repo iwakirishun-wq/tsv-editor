@@ -42,8 +42,9 @@ with sync_playwright() as p:
     # real tab via button
     page.keyboard.press("Escape")
     check("esc closes", page.locator("#cmp-overlay").is_hidden())
-    page.click('.rb-tab[data-tab="file"]')
-    page.click("#btn-compare")
+    # 「機能」の中だけに置いた（2026-12-26）
+    page.click("#btn-apps")
+    page.click('[data-sact="act:diff"]')
     check("tab button shown", page.locator("#cmp-tab-cur").is_visible())
     page.click("#cmp-tab-base")
     check("tab text loaded", page.inner_text("#cmp-name-base") == "cur.tsv")
