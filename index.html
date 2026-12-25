@@ -273,10 +273,10 @@
       }
       .rb-caret:hover { background: rgba(0, 0, 0, 0.14); }
       .rb-dropdown {
-        position: absolute;
-        top: 100%;
+        position: fixed; /* 帯の中に置くと、帯のスクロール枠で切れて見えない。開くときに位置を決める */
+        top: 0;
         left: 0;
-        z-index: 50;
+        z-index: 210; /* 何も開いていないときの「ここにドロップ」より上 */
         background: #fff;
         border: 1px solid var(--rb-border);
         border-radius: 4px;
@@ -9842,9 +9842,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
             if (willOpen) {
               syncInspectUI();
               dd.classList.add("open");
-              dd.style.position = window.innerWidth <= 768 ? "fixed" : "";
-              if (dd.style.position) placeTooltipNear(dd, caret.getBoundingClientRect(), { gap: 4, align: "left", margin: 6 });
-              else { dd.style.left = ""; dd.style.top = ""; dd.style.right = ""; }
+              placeTooltipNear(dd, caret.getBoundingClientRect(), { gap: 4, align: "left", margin: 6 });
               caret.setAttribute("aria-expanded", "true");
             }
           };
@@ -17553,9 +17551,12 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
 
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
-        window.open(url, "_blank", "noopener");
+        const w = window.open(url, "_blank");
+        if (w) w.opener = null;
         setTimeout(() => URL.revokeObjectURL(url), 60000);
-        setStatus(`SEJ HTML出力完了（${filteredRows}件）`);
+        setStatus(w
+          ? `SEJ HTML出力完了（${filteredRows}件）`
+          : "ポップアップがブロックされました。ブラウザでこのサイトのポップアップを許可してください。");
       }
       function renderHtmlValue(val, colDef) {
         const v = String(val ?? "").trim();
@@ -21237,7 +21238,9 @@ ${findings.length
 
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
         const url = URL.createObjectURL(blob);
-        const w = window.open(url, "_blank", "noopener");
+        // noopenerを付けると、開けても必ずnullが返り「ブロックされました」と誤って出る
+        const w = window.open(url, "_blank");
+        if (w) w.opener = null;
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         setStatus(
           w

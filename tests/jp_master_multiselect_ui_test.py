@@ -218,11 +218,13 @@ def main():
     print("対象:", args.html)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1500, "height": 900})
         errs = []
-        page.on("pageerror", lambda e: errs.append(str(e)))
-        page.on("dialog", lambda d: d.accept())
         for fn in (scenario_a_b, scenario_c, scenario_d):
+            page = browser.new_page(viewport={"width": 1500, "height": 900})
+            # 開き直すと「前回の続き」が前に出て押せなくなる。ここでは控えを使わない
+            page.add_init_script("indexedDB.deleteDatabase('tsvEditorTemp')")
+            page.on("pageerror", lambda e: errs.append(str(e)))
+            page.on("dialog", lambda d: d.accept())
             try:
                 fn(page, url)
             except Exception as ex:  # noqa: BLE001
