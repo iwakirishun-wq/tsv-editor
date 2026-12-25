@@ -172,6 +172,9 @@ def wheel_probe(page, steps, dy=240):
         wanted += min(dy, room)
         moved += max(0.0, min(st - before, room))
         prev = st
+        # 末尾に着いて止まると、見積りを実測へ寄せる補正が入る（正常）。スクロール中の補正だけを数える
+        if st >= maxst - 1:
+            break
     writes = page.evaluate("() => document.getElementById('table-container').__probe.writes.slice()")
     # 位置保持: 止めた直後と少し待ったあとで、先頭行と scrollTop が変わらないこと
     a = page.evaluate(TOP_ROW)
