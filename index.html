@@ -10419,6 +10419,15 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         if (window.ChecksUI) window.ChecksUI.tab();
       }
 
+      // 前に出ていないタブの中身を、読むだけで返す。
+      // ensureTabData は読み直しに state を使うので、別のタブを開いたまま呼ぶと、開いている表がそのタブの中身に入れ替わる（2026-12-26 発見）
+      function peekTab(tab) {
+        if (state.tabs[state.activeTab] === tab) return { headers: state.headers, data: state.data };
+        if (tab.data != null) return { headers: tab.headers, data: tab.data };
+        const w = window.ChecksUI.S.tabs[state.tabs.indexOf(tab)];
+        return { headers: w.headers, data: w.rows };
+      }
+
       // クリップボードのTSV/CSVテキストを新規ファイルとして開く（OSのファイル選択ダイアログを経由しない）
       // ファイル選択ダイアログがWindows環境で応答しなくなる場合の確実な代替手段。
       // 非アクティブタブを復元（遅延ロード）
@@ -24508,7 +24517,7 @@ function ryokinBook(M, mx, normal) { // normal: 通常価格のシートに出�
   }
   function start(bk, name, file) { V = { view: "pick", bk: bk, ebk: bk, name: name, file: file || null, parts: V && !file ? V.parts : {}, group: bk.groups.length === 1 ? bk.groups[0].name : "", on: null, dest: null, fix: false, skip: false, ms: V && !file ? V.ms : undefined }; }
   var PART = [["price", "料金表", 1], ["route", "販売経路マスタ", 1], ["master", "席種エリアマスタ", 0]];
-  function tabRows(t) { var i = state.tabs.indexOf(t); if (i !== state.activeTab) ensureTabData(t); return t.headers && t.data ? [t.headers].concat(t.data) : null; }
+  function tabRows(t) { var x = peekTab(t); return x.headers && x.data ? [x.headers].concat(x.data) : null; }
   function tabHead(t) { return (t.headers || String(t._rawText || "").split(/\r?\n/, 1)[0].split("\t")).map(function (h) { return String(h).replace(/^\uFEFF/, "").replace(/^"|"$/g, "").trim(); }); }
   function tabsOf(k) { saveCurrentTab(); return state.tabs.map(function (t, i) { return { i: i, t: t, name: t.fileName, k: mk.kind(tabHead(t)) }; }).filter(function (x) { return x.k === k; }); }
   function drawPaste() {
@@ -24628,7 +24637,7 @@ function ryokinBook(M, mx, normal) { // normal: 通常価格のシートに出�
     var no = ++busyNo, m = q("#rk-mx"); if (m) m.innerHTML = '<p role="status">計算中…</p>';
     setTimeout(function () {
       if (no !== busyNo || ov.hidden) return; try {
-        var o = { cutoff: V.cut == null ? undefined : V.cut }; if (V.reg !== "" && state.tabs[+V.reg]) { var t = state.tabs[+V.reg]; if (+V.reg !== state.activeTab) ensureTabData(t); o.reg = { headers: t.headers, rows: t.data, label: t.fileName }; }
+        var o = { cutoff: V.cut == null ? undefined : V.cut }; if (V.reg !== "" && state.tabs[+V.reg]) { var t = state.tabs[+V.reg], x = peekTab(t); o.reg = { headers: x.headers, rows: x.data, label: t.fileName }; }
         V.M = mx.build(V.ebk, V.group, o); if (V.cut == null) V.cut = V.M.cutoff; after();
       } catch (e) { V.M = null; if (m) m.innerHTML = ""; say("作れませんでした（" + (e && e.message || e) + "）"); }
     }, 20);
@@ -25322,7 +25331,7 @@ function makeRyokinFillUI(host) {
 window.RyokinFill = makeRyokinFillUI({
   xlsx: RyokinXlsx, hp: null, drive: null,
   save: async function (nm, blob) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 20000); return "ok"; },
-  tabs: function () { saveCurrentTab(); return state.tabs.map(function (t, i) { var h = t.headers || String(t._rawText || "").split(/\r?\n/, 1)[0].split("\t"); return { name: t.fileName, head: h, aoa: function () { if (i !== state.activeTab) ensureTabData(t); return t.data; } }; }); }
+  tabs: function () { saveCurrentTab(); return state.tabs.map(function (t, i) { var h = t.headers || String(t._rawText || "").split(/\r?\n/, 1)[0].split("\t"); return { name: t.fileName, head: h, aoa: function () { return peekTab(t).data; } }; }); }
 });
 })();
 /* FL:JS:END */
