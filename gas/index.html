@@ -2999,7 +2999,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
 
         <h2>📊 データタブ</h2>
         <div class="man-btn-section">
-          <div class="man-btn-row"><span class="man-btn-label">列フィルター（▼）</span><span class="man-btn-desc">各列ヘッダーの▼ボタンから絞り込み。テキスト部分一致・値の選択・数値範囲のいずれでも絞り込み可能。</span></div>
+          <div class="man-btn-row"><span class="man-btn-label">列フィルター（▼）</span><span class="man-btn-desc">各列ヘッダーの▼ボタンから絞り込み。文字（含む・含まない・同じ・違う・始まる・終わる）・値の選択・数値範囲で絞り込み可能。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">マーカー</span><span class="man-btn-desc">ONにしてセルをダブルクリックすると目印を付け外し（検品チェック用）。<b>範囲選択してからマーカーボタン（または Ctrl+Q）で一括付け外し</b>。F4で直前のマーカー操作を選択範囲に繰り返し。Ctrl+Zで取り消し可能。「マーカー色」で色を変更、「消去」は確認のうえ全消去。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">空行削除</span><span class="man-btn-desc">全列が空欄になっている行をまとめて削除（Ctrl+Zで取り消し可能）。</span></div>
           <div class="man-btn-row"><span class="man-btn-label">空白トリム</span><span class="man-btn-desc">すべてのセル・ヘッダーの前後の余分な空白を削除（Ctrl+Zで取り消し可能）。</span></div>
@@ -7827,7 +7827,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
                 const ci = parseInt(k);
                 const f = state.columnFilters[k];
                 const val = (ci < row.length ? row[ci] : '') ?? '';
-                if (f.type === 'text' && !val.toLowerCase().includes(f.query.toLowerCase())) { match = false; break; }
+                if (f.type === 'text' && !textFilterHit(val, f)) { match = false; break; }
                 if (f.type === 'values' && !f.values.has(val)) { match = false; break; }
                 if (f.type === 'range') {
                   const num = parseFloat(val);
@@ -9311,16 +9311,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       // 保存差分の基準は初回読込内容。遅延復元用の _rawText とは独立させる。
 
       // 監査列。ULでは空欄でよく、システムが一括打刻するので差分として数えない。
-      const DIFF_IGNORE_COLS = new Set(["create_dt", "update_dt", "create_user", "update_user"]);
-      // 行を対応づけるキー列の候補。上から順に、全列がそろっているものを採用する。
-      const DIFF_KEY_SETS = [
-        ["tenant_cd", "club_cd", "seat_type_area_cd"],
-        ["席種エリアコード", "券種コード", "販売価格区分", "会員ランク区分", "販売経路区分",
-         "アップグレード元席種エリアコード", "アップグレード元券種コード"],
-        ["seat_type_area_cd"],
-        ["席種エリアコード", "券種コード", "販売価格区分"],
-        ["席種エリアコード"], // 日本語ヘッダー版の席種エリアマスタ
-      ];
+      const DIFF_IGNORE_COLS = ["create_dt", "update_dt", "create_user", "update_user"];
       const DIFF_GROUP_COLS = ["grp_nm", "グループ名", "グループ"];
       const DIFF_SEAT_CODE_COLS = ["seat_type_area_cd", "席種エリアコード"];
 
@@ -9365,224 +9356,316 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         return { headers, rows: body.map((r) => Array.from({ length: maxCols }, (_, i) => String(r[i] ?? ""))) };
       }
 
+      // ---- ここから SaveDiff（保存前の確認の画面と計算） ----
+      /* 保存前の確認（開いた時のデータから、消えた行・増えた行・変わった所を出す）。
+         SaveDiff.compute(元, いま, opt) … 比べる（画面なし）／ SaveDiff.show(d, opt) … 画面を出し、保存するなら true ／ SaveDiff.text(d) … 文字にする
+         行の対応: コードの列があればコードで、無い・同じコードが何行もあるときは中身の近さで取る。並べ替えただけの行は変更に数えない。 */
+      const SaveDiff = (function () {
+        "use strict";
+        var IGNORE = ["create_dt", "update_dt", "create_user", "update_user"];
+        var KEYS = [
+          ["tenant_cd", "club_cd", "seat_type_area_cd"],
+          ["席種エリアコード", "券種コード", "販売価格区分", "会員ランク区分", "販売経路区分", "アップグレード元席種エリアコード", "アップグレード元券種コード"],
+          ["seat_type_area_cd"],
+          ["席種エリアコード", "券種コード", "販売価格区分"],
+          ["席種エリアコード"]
+        ];
+        var GROUP = ["grp_nm", "グループ名", "グループ"];
+        var NAME = ["席種エリア管理名", "seat_type_area_control_nm", "席種エリア名", "席種エリア表示名", "席種名", "表示略称", "disp_abb"];
+        var KEN = ["券種名", "券種"];
+        var CODE = ["席種エリアコード", "seat_type_area_cd"];
+        var SUB = ["券種コード", "会員ランク名", "販売経路区分", "前売価格", "当日価格"];
+        var PRICE = /価格|料金|前売|当日|金額/;
+        function str(v) { return v == null ? "" : String(v); }
+
+        // ---------- 比べる ----------
+        function columns(headers) {
+          var seen = Object.create(null);
+          return headers.map(function (h, i) {
+            h = str(h); var k = h.trim(), n = (seen[h] = (seen[h] || 0) + 1);   // 見出しの前後の空白だけの違いも「列が変わった」に出す
+            return { id: h + "\u0000" + n, key: k, i: i, label: (k || "（見出しなし " + (i + 1) + "列目）") + (n > 1 ? "（" + n + "つ目）" : "") };
+          });
+        }
+        function first(headers, names) {
+          for (var i = 0; i < names.length; i++) for (var c = 0; c < headers.length; c++) if (str(headers[c]).trim() === names[i]) return c;
+          return -1;
+        }
+        // bl・cl: まだ相手のいない行番号（並び順）。相手が決まったら pair(b, c) を呼ぶ
+        function matchList(bl, cl, B, C, sigB, sigC, sim, pair) {
+          var pool = new Map(), usedB = new Uint8Array(bl.length), mate = new Int32Array(cl.length).fill(-1), j, k, q;
+          for (j = 0; j < bl.length; j++) { k = sigB(bl[j]); q = pool.get(k); if (q) q.l.push(j); else pool.set(k, { l: [j], p: 0 }); }
+          for (j = 0; j < cl.length; j++) { q = pool.get(sigC(cl[j])); if (q && q.p < q.l.length) { mate[j] = q.l[q.p++]; usedB[mate[j]] = 1; } }   // 中身がまったく同じ行どうし
+          var exp = 0, lim = 250000;
+          for (j = 0; j < cl.length;) {
+            if (mate[j] >= 0) { exp = mate[j] + 1; j++; continue; }
+            var ce = j, be = exp; while (ce < cl.length && mate[ce] < 0) ce++; while (be < bl.length && !usedB[be]) be++;
+            var cn = ce - j, bn = be - exp, x;
+            if (cn === bn) for (x = 0; x < cn; x++) { mate[j + x] = exp + x; usedB[exp + x] = 1; }   // 同じ場所にある同じ数の行は、順に対応
+            else if (cn && bn && cn * bn <= lim) { best(range(j, ce), range(exp, be), 0.34); lim -= cn * bn; }
+            j = ce;
+          }
+          var lb = [], lc = [];
+          for (j = 0; j < bl.length; j++) if (!usedB[j]) lb.push(j);
+          for (j = 0; j < cl.length; j++) if (mate[j] < 0) lc.push(j);
+          if (lb.length && lc.length && lb.length * lc.length <= lim) best(lc, lb, 0.6);   // 並べ替えたあとに直した行
+          for (j = 0; j < cl.length; j++) if (mate[j] >= 0) pair(bl[mate[j]], cl[j]);
+          function range(a, b) { var o = []; for (; a < b; a++) o.push(a); return o; }
+          function best(cs, bs, min) {
+            var cand = [];
+            cs.forEach(function (c) { bs.forEach(function (b) { var s = sim(B[bl[b]], C[cl[c]]); if (s >= min) cand.push([s, c, b]); }); });
+            cand.sort(function (p, r) { return r[0] - p[0] || p[1] - r[1] || p[2] - r[2]; });
+            cand.forEach(function (p) { if (mate[p[1]] < 0 && !usedB[p[2]]) { mate[p[1]] = p[2]; usedB[p[2]] = 1; } });
+          }
+        }
+        function compute(base, cur, opt) {
+          opt = opt || {};
+          var BH = base.headers, CH = cur.headers, B = base.rows, C = cur.rows;
+          var bc = columns(BH), cc = columns(CH), bm = Object.create(null), cm = Object.create(null);
+          bc.forEach(function (x) { bm[x.id] = x; }); cc.forEach(function (x) { cm[x.id] = x; });
+          var common = [], audit = [];
+          cc.forEach(function (x) { var b = bm[x.id]; if (b) ((opt.ignore || IGNORE).indexOf(x.key) !== -1 ? audit : common).push({ b: b.i, c: x.i, label: x.label, key: x.key }); });
+          var addedCols = cc.filter(function (x) { return !bm[x.id]; }).map(function (x) { return x.label; });
+          var removedCols = bc.filter(function (x) { return !cm[x.id]; }).map(function (x) { return x.label; });
+          var keyCols = null, kb = [], kc = [];
+          for (var s = 0; s < KEYS.length && !keyCols; s++) {
+            kb = KEYS[s].map(function (h) { return first(BH, [h]); }); kc = KEYS[s].map(function (h) { return first(CH, [h]); });
+            if (kb.concat(kc).every(function (i) { return i >= 0; })) keyCols = KEYS[s];
+          }
+          var keyOf = function (r, ix) { var o = ""; for (var i = 0; i < ix.length; i++) o += str(r[ix[i]]) + "\u0001"; return o; };
+          var sigOf = function (r, side, skip) { var o = ""; for (var i = 0; i < common.length; i++) { if (skip && keyCols.indexOf(common[i].key) !== -1) continue; o += str(r[common[i][side]]) + "\u0001"; } return o; };
+          var sim = function (rb, rc) { var n = 0, eq = 0; for (var i = 0; i < common.length; i++) { var x = str(rb[common[i].b]), y = str(rc[common[i].c]); if (x === "" && y === "") continue; n++; if (x === y) eq++; } return n ? eq / n : 0; };
+          var mateC = new Int32Array(C.length).fill(-1), mateB = new Int32Array(B.length).fill(-1), dup = 0;
+          var pair = function (b, c) { mateC[c] = b; mateB[b] = c; };
+          var sb = function (i) { return sigOf(B[i], "b"); }, sc = function (i) { return sigOf(C[i], "c"); };
+          if (keyCols) {
+            var map = new Map(), get = function (k) { var m = map.get(k); if (!m) map.set(k, m = { b: [], c: [] }); return m; };
+            B.forEach(function (r, i) { get(keyOf(r, kb)).b.push(i); }); C.forEach(function (r, i) { get(keyOf(r, kc)).c.push(i); });
+            map.forEach(function (m) {
+              if (m.b.length > 1 || m.c.length > 1) dup++;
+              if (m.b.length === 1 && m.c.length === 1) pair(m.b[0], m.c[0]);
+              else if (m.b.length && m.c.length) matchList(m.b, m.c, B, C, sb, sc, sim, pair);
+            });
+          } else matchList(B.map(function (_, i) { return i; }), C.map(function (_, i) { return i; }), B, C, sb, sc, sim, pair);
+
+          var gb = first(BH, GROUP), gc = first(CH, GROUP), hasG = gb >= 0 || gc >= 0 || !!opt.groupOf;
+          var group = function (r, side) { var g = side === "b" ? gb : gc, v = g >= 0 ? str(r[g]).trim() : ""; return v || (opt.groupOf && opt.groupOf(r, side === "b" ? BH : CH)) || "(グループ不明)"; };
+          var gs = new Map(), G = function (n) { var x = gs.get(n); if (!x) gs.set(n, x = { group: n, added: 0, removed: 0, changed: 0, base: 0, cur: 0 }); return x; };
+          if (hasG) { B.forEach(function (r) { G(group(r, "b")).base++; }); C.forEach(function (r) { G(group(r, "c")).cur++; }); }
+          var add = [], rem = [], chg = [], same = 0, auditOnly = 0, byCol = new Map();
+          C.forEach(function (r, i) {
+            if (mateC[i] < 0) { add.push({ i: i, r: r }); if (hasG) G(group(r, "c")).added++; return; }
+            var b = B[mateC[i]], cells = null;
+            for (var k = 0; k < common.length; k++) {
+              var x = str(b[common[k].b]), y = str(r[common[k].c]);
+              if (x !== y) { (cells || (cells = [])).push({ k: k, b: x, a: y }); byCol.set(k, (byCol.get(k) || 0) + 1); }
+            }
+            if (cells) { chg.push({ i: i, bi: mateC[i], r: r, cells: cells }); if (hasG) G(group(r, "c")).changed++; }
+            else { same++; if (audit.some(function (a) { return str(b[a.b]) !== str(r[a.c]); })) auditOnly++; }
+          });
+          B.forEach(function (r, i) { if (mateB[i] < 0) { rem.push({ i: i, r: r }); if (hasG) G(group(r, "b")).removed++; } });
+          // コードだけ付け替えた行（ほかの列はすべて同じ）は、消えた行と増えた行の両方に出し、つながりを添える
+          if (keyCols && rem.length && add.length) {
+            var one = function (l, side) { var m = new Map(); l.forEach(function (x) { var g = sigOf(x.r, side, true); m.set(g, m.has(g) ? null : x); }); return m; }, ra = one(add, "c");
+            one(rem, "b").forEach(function (x, g) {
+              var y = x && ra.get(g); if (!y || !g.replace(/\u0001/g, "")) return;
+              x.to = y; y.from = x; x.move = y.move = keyCols.map(function (h, i) { return [h, str(x.r[kb[i]]), str(y.r[kc[i]])]; }).filter(function (p) { return p[1] !== p[2]; });
+            });
+          }
+          var d = {
+            available: true, no: opt.no || 2, keyCols: keyCols, positional: !keyCols, dupKeys: dup, addedCols: addedCols, removedCols: removedCols,
+            added: add.length, removed: rem.length, changed: chg.length, same: same, total: add.length + rem.length + chg.length, auditOnly: auditOnly,
+            baseN: B.length, curN: C.length, add: add, rem: rem, chg: chg, common: common, BH: BH, CH: CH, hasGroup: hasG, group: group,
+            byGroup: Array.from(gs.values()).filter(function (x) { return x.added || x.removed || x.changed; }).sort(function (a, b) { return b.removed - a.removed || (b.added + b.changed) - (a.added + a.changed); }),
+            byCol: Array.from(byCol.entries()).map(function (e) { return { k: e[0], col: common[e[0]].label, n: e[1] }; }).sort(function (a, b) { return b.n - a.n; })
+          };
+          d.needs = d.total > 0 || addedCols.length > 0 || removedCols.length > 0;
+          return d;
+        }
+
+        // ---------- 行の名前・値の見せ方 ----------
+        function namer(H) {
+          var n = first(H, NAME), k = first(H, KEN), c = first(H, CODE), sub = SUB.map(function (h) { return [h, first(H, [h])]; }).filter(function (x) { return x[1] >= 0; });
+          return function (r) {
+            var a = [n, k].map(function (i) { return i >= 0 ? str(r[i]).trim() : ""; }).filter(Boolean).join("・"), code = c >= 0 ? str(r[c]).trim() : "", s;
+            if (!a) { a = code; code = ""; }
+            s = [code].concat(sub.map(function (x) { var v = str(r[x[1]]).trim(); return v && (x[0] === "前売価格" || x[0] === "当日価格") ? x[0].slice(0, 2) + " " + yen(v) : v; })).filter(Boolean);
+            if (!a) { var v = r.map(function (x) { return str(x).trim(); }).filter(Boolean); a = v.slice(0, 3).join(" / ") || "（空の行）"; s = []; }
+            return { n: a, s: s.join("　") };
+          };
+        }
+        function numv(s) { return /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s) ? Number(s) : null; }
+        function yen(s) { var n = numv(s); return n === null ? s : n.toLocaleString("ja-JP"); }
+        var EC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+        function esc(s) { return str(s).replace(/[&<>"']/g, function (c) { return EC[c]; }); }
+        function vis(s, ws) { s = s.replace(/\r\n|\r|\n/g, "↵"); return ws ? s.replace(/[ \u3000\u00a0]/g, "␣") : s; }
+        // 前と後の見せ方。長い文は、違う所の前後だけにする
+        function pairHtml(b, a, price) {
+          var ws = b.replace(/\s/g, "") === a.replace(/\s/g, ""), x = vis(b, ws), y = vis(a, ws), cut = false, L = 34;
+          if (x.length > L || y.length > L) {
+            var p = 0, q = 0, m = Math.min(x.length, y.length);
+            while (p < m && x[p] === y[p]) p++; while (q < m - p && x[x.length - 1 - q] === y[y.length - 1 - q]) q++;
+            var part = function (s) { var mid = s.slice(p, s.length - q), h = Math.max(0, p - 8), t = s.slice(s.length - q, s.length - q + 8); if (mid.length > 44) mid = mid.slice(0, 30) + " … " + mid.slice(-10); return esc((h ? "…" : "") + s.slice(h, p)) + (mid ? "<u>" + esc(mid) + "</u>" : "") + esc(t + (q > 8 ? "…" : "")); };
+            if (x !== "") x = part(x); if (y !== "") y = part(y); if (b === "") y = esc(vis(a, ws).slice(0, 44) + (a.length > 44 ? "…" : "")); if (a === "") x = esc(vis(b, ws).slice(0, 44) + (b.length > 44 ? "…" : "")); cut = true;
+          } else { x = esc(price ? yen(x) : x); y = esc(price ? yen(y) : y); }
+          var d = price && numv(a) !== null && numv(b) !== null ? numv(a) - numv(b) : 0;
+          return { cut: cut, html: '<span class="b' + (b === "" ? " nil" : "") + '">' + (x || "空") + '</span><i class="ar">→</i><span class="a' + (a === "" ? " nil" : "") + '">' + (y || "空") + "</span>" + (d ? '<span class="dl">' + (d > 0 ? "＋" : "−") + Math.abs(d).toLocaleString("ja-JP") + "</span>" : "") };
+        }
+
+        // 変わった所を、列ごと・同じ変更ごとにまとめる
+        function changes(d) {
+          if (d._ch) return d._ch;
+          var m = new Map();
+          d.chg.forEach(function (x) { x.cells.forEach(function (c) { var e = m.get(c.k); if (!e) m.set(c.k, e = new Map()); var k = c.b + "\u0000" + c.a, g = e.get(k); if (!g) e.set(k, g = { b: c.b, a: c.a, l: [] }); g.l.push(x); }); });
+          return (d._ch = d.byCol.map(function (c) { return { col: c.col, n: c.n, price: PRICE.test(c.col), list: Array.from(m.get(c.k).values()).sort(function (p, q) { return q.l.length - p.l.length; }) }; }));
+        }
+        // 行が多いときのまとめ方: 公演グループ、無ければ席種名
+        function bundles(d, l, side) {
+          var H = side === "b" ? d.BH : d.CH, n = first(H, NAME), m = new Map();
+          l.forEach(function (x) { var k = d.hasGroup ? d.group(x.r, side) : (n >= 0 ? str(x.r[n]).trim() : "") || "ほか"; if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+          var all = Object.create(null); d.byGroup.forEach(function (g) { if (g.removed && g.removed === g.base && !g.cur) all[g.group] = 1; });
+          return Array.from(m.entries()).map(function (e) { return { k: e[0], l: e[1], all: side === "b" && d.hasGroup && all[e[0]] === 1 }; }).sort(function (a, b) { return b.l.length - a.l.length; });
+        }
+
+        function text(d) {
+          if (!d.available) return d.reason || "";
+          var o = ["保存前の確認（開いた時 " + d.baseN + "行 → 保存 " + d.curN + "行）", "消えた " + d.removed + "行 / 増えた " + d.added + "行 / 変わった " + d.changed + "行 / 同じ " + d.same + "行"];
+          if (d.removedCols.length) o.push("消えた列: " + d.removedCols.join("、")); if (d.addedCols.length) o.push("増えた列: " + d.addedCols.join("、"));
+          if (d.byGroup.length > 1) { o.push("", "■ グループ別"); d.byGroup.forEach(function (g) { o.push("・" + g.group + "\t消えた " + g.removed + "\t増えた " + g.added + "\t変わった " + g.changed); }); }
+          [["消えた行", d.rem, d.BH], ["増えた行", d.add, d.CH]].forEach(function (x) { if (!x[1].length) return; var nm = namer(x[2]); o.push("", "■ " + x[0]); x[1].slice(0, 500).forEach(function (r) { var n = nm(r.r); o.push("・" + (r.i + d.no) + "行目\t" + n.n + "\t" + n.s + (r.move ? "\tコードの変更 " + r.move.map(function (p) { return p[1] + "→" + p[2]; }).join("、") : "")); }); if (x[1].length > 500) o.push("ほか " + (x[1].length - 500) + "行"); });
+          if (d.chg.length) { o.push("", "■ 変わった所"); changes(d).forEach(function (c) { o.push(c.col + "（" + c.n + "行）"); c.list.slice(0, 100).forEach(function (g) { o.push("・" + (vis(g.b) || "空") + " → " + (vis(g.a) || "空") + "\t" + g.l.length + "行"); }); if (c.list.length > 100) o.push("ほか " + (c.list.length - 100) + "種類"); }); }
+          return o.join("\n");
+        }
+
+        // ---------- 画面 ----------
+        var CSS = ':host{--i:var(--ink,var(--text,#1f1f1f));--m:var(--muted,var(--text-dim,#605e5c));--l:var(--line,var(--border,#e1e1e1));--p:var(--panel,var(--bg,#fff));--h:var(--hdr,var(--header-bg,#ececec));--ac:var(--accent,#217346);--rd:var(--del,#c42b1c);--rb:var(--delbg,#fde7e9);--gn:var(--add,#107c10);--gb:var(--addbg,#dff6dd);--yw:var(--chg,#835c00);--yb:var(--chgbg,#fff4ce);all:initial;position:fixed;inset:0;z-index:2147483000;font-family:var(--sans,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif);font-size:14px;line-height:1.5;color:var(--i)}' +
+          '*{box-sizing:border-box}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--l);background:var(--p);border-radius:4px;padding:7px 16px;min-height:40px;white-space:nowrap}button:hover{background:var(--h)}button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:1px}' +
+          '.sc{position:absolute;inset:0;background:rgba(20,20,19,.36)}.dg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 32px));max-height:88vh;display:flex;flex-direction:column;background:var(--p);border:1px solid var(--l);border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.25);outline:none;overflow:hidden}' +
+          '.hd{display:flex;align-items:center;gap:4px;padding:8px 8px 6px 18px}.hd h2{margin:0;font-size:17px;font-weight:600;flex:1;min-width:0}.hd small{display:block;font-size:12px;font-weight:400;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gh{border-color:transparent;color:var(--m);padding:7px 10px;min-width:40px}' +
+          '.ti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 18px 10px}.t{padding:7px 6px 6px;min-height:0;text-align:center;line-height:1.15;border-width:1px;white-space:normal}.t b{display:block;font-size:29px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.t span{font-size:13px;font-weight:600}' +
+          '.t.r{background:var(--rb);color:var(--rd);border-color:var(--rd)}.t.g{background:var(--gb);color:var(--gn);border-color:var(--gn)}.t.y{background:var(--yb);color:var(--yw);border-color:var(--yw)}.t.z{background:transparent;color:var(--m);border-color:var(--l);cursor:default}.t.z b{font-weight:400;opacity:.65}.t.z span{font-weight:400}' +
+          '.rn{padding:0 18px 9px;font-size:13px;color:var(--m);font-variant-numeric:tabular-nums}.rn b{color:var(--i);font-weight:600}' +
+          '.bd{overflow:auto;flex:1;min-height:0;border-top:1px solid var(--l);padding:2px 18px 14px;overscroll-behavior:contain}' +
+          'h3{font-size:14px;font-weight:700;margin:14px 0 5px;display:flex;align-items:center;gap:7px}h3 i{font-style:normal;width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;line-height:1}h3 em{font-style:normal;font-weight:400;color:var(--m);font-size:13px}.r h3 i{background:var(--rb);color:var(--rd)}.g h3 i{background:var(--gb);color:var(--gn)}.y h3 i{background:var(--yb);color:var(--yw)}' +
+          '.bx{border:1px solid var(--l);border-left-width:4px;border-radius:4px}.r .bx{border-left-color:var(--rd)}.g .bx{border-left-color:var(--gn)}.y .bx{border-left-color:var(--yw)}.bx+.bx{margin-top:7px}' +
+          'details+details,.bx>.mo,.cn+details,.ch+.ch{border-top:1px solid var(--l)}summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:4px 9px;padding:7px 28px 7px 11px;position:relative;flex-wrap:wrap}summary::-webkit-details-marker{display:none}summary:hover{background:var(--h)}summary::after{content:"";position:absolute;right:12px;top:14px;width:7px;height:7px;border-right:1.5px solid var(--m);border-bottom:1.5px solid var(--m);transform:rotate(45deg)}details[open]>summary::after{transform:rotate(-135deg);top:18px}' +
+          '.no{color:var(--m);font-size:12px;min-width:48px;font-variant-numeric:tabular-nums}.nm{font-weight:600;overflow-wrap:anywhere;min-width:0}.sb{color:var(--m);font-size:12.5px;overflow-wrap:anywhere;min-width:0}.n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.r .n{color:var(--rd)}.g .n{color:var(--gn)}.y .n{color:var(--yw)}.al{font-size:12px;font-weight:700;color:var(--p);background:var(--rd);border-radius:3px;padding:0 6px}.mv{flex-basis:100%;font-size:12.5px;color:var(--yw)}' +
+          '.in{border-top:1px dashed var(--l);background:var(--bg,transparent)}.in details{border-color:var(--l)}.in summary{padding-left:22px}dl{margin:0;padding:6px 11px 9px 22px;display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:2px 12px;font-size:12.5px}dt{color:var(--m);overflow-wrap:anywhere;max-width:210px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}' +
+          '.cn{padding:6px 11px;font-weight:600;background:var(--h);display:flex;gap:8px}.cn .n{font-weight:600}.b,.a{padding:0 6px;border-radius:3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;min-width:0}.b{background:var(--rb);color:var(--rd)}.a{background:var(--gb);color:var(--gn);font-weight:600}.nil{opacity:.75;font-weight:400}.ar{font-style:normal;color:var(--m);margin:0 -3px}.dl{font-size:12.5px;color:var(--m);font-variant-numeric:tabular-nums}u{text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}.y summary .sb{flex-basis:auto}' +
+          '.fu{padding:8px 11px 9px 22px;font-size:12.5px;display:grid;gap:6px}.fu div{white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 8px;max-height:180px;overflow:auto}' +
+          '.mo{display:block;width:100%;border-width:0;border-radius:0;color:var(--m);font-size:13px;min-height:38px;padding:6px}.gr{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.gr span{border:1px solid var(--l);border-radius:4px;padding:2px 9px;font-size:12.5px;overflow-wrap:anywhere}.gr b{font-variant-numeric:tabular-nums;margin-left:5px}.gr .p1{color:var(--rd)}.gr .p2{color:var(--gn)}.gr .p3{color:var(--yw)}' +
+          '.nt{color:var(--m);font-size:12.5px;margin:12px 0 0}.ft{display:flex;gap:8px;justify-content:flex-end;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--l)}.ok{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;min-width:150px}.ok:hover{background:var(--accent2,var(--accent-hover,var(--ac)))}' +
+          '@media (max-width:700px){.dg{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh;max-height:92dvh;border-radius:14px 14px 0 0}.hd{padding-left:14px}.ti,.rn,.bd,.ft{padding-left:14px;padding-right:14px}.t b{font-size:26px}button{min-height:44px}.t{min-height:0}.ft button{flex:1}.ft .ok{flex:2}.no{min-width:0}dl{grid-template-columns:minmax(0,38%) minmax(0,1fr);padding-left:14px}}';
+        var openNow = null;
+        function show(d, opt) {
+          opt = opt || {};
+          if (openNow) return Promise.resolve(false);
+          return new Promise(function (resolve) {
+            var back = document.activeElement, host = document.createElement("div"), root = host.attachShadow({ mode: "open" });
+            host.className = "_save-diff-ov"; openNow = host;
+            var store = [], keep = function (fn) { store.push(fn); return store.length - 1; };   // 開いたときに初めて中身を作る
+            var rowNo = function (i) { return '<span class="no">' + (i + d.no).toLocaleString("ja-JP") + "行目</span>"; };
+            var dlOf = function (r, H) { return "<dl>" + H.map(function (h, i) { var v = str(r[i]); return v === "" ? "" : "<dt>" + esc(str(h).trim() || (i + 1) + "列目") + "</dt><dd>" + esc(v) + "</dd>"; }).join("") + "</dl>"; };
+            var det = function (sum, fn, cls) { return "<details" + (cls ? ' class="' + cls + '"' : "") + ' data-k="' + keep(fn) + '"><summary>' + sum + '</summary><div class="in"></div></details>'; };
+            // l を first 件まで出し、残りは「あと○」で足す
+            var some = function (l, n, step, fn, unit) { var h = l.slice(0, n).map(fn).join(""); return l.length > n ? h + '<button type="button" class="mo" data-m="' + keep(function () { return some(l.slice(n), step, step, fn, unit); }) + '">あと ' + (l.length - n).toLocaleString("ja-JP") + unit + "</button>" : h; };
+            var rows = function (l, side) {
+              var H = side === "b" ? d.BH : d.CH, nm = namer(H);
+              return function (x) { var n = nm(x.r); return det(rowNo(x.i) + '<span class="nm">' + esc(n.n) + "</span>" + (n.s ? '<span class="sb">' + esc(n.s) + "</span>" : "") + (x.move ? '<span class="mv">コード変更 ' + x.move.map(function (p) { return esc(p[1] || "空") + " → " + esc(p[2] || "空"); }).join("、") + "</span>" : ""), function () { return dlOf(x.r, H); }); };
+            };
+            var list = function (l, side, cls, mark, title) {
+              if (!l.length) return ""; var bs = l.length > 6 ? bundles(d, l, side) : [], one = rows(l, side), h;
+              if (bs.length && bs.length < l.length) h = some(bs, 6, 30, function (g) { return det('<span class="nm">' + esc(g.k) + "</span>" + (g.all ? '<span class="al">全部</span>' : "") + '<span class="n">' + (side === "b" ? "−" : "＋") + g.l.length.toLocaleString("ja-JP") + "行</span>", function () { return some(g.l, 30, 200, one, "行"); }); }, "組");
+              else h = some(l, 6, 200, one, "行");
+              return '<section class="' + cls + '" data-s="' + cls + '"><h3><i>' + mark + "</i>" + title + '</h3><div class="bx">' + h + "</div></section>";
+            };
+            var chH = function () {
+              if (!d.chg.length) return ""; var nm = namer(d.CH), cs = changes(d);
+              return '<section class="y" data-s="y"><h3><i>→</i>変わった所</h3>' + some(cs, 6, 30, function (c) {
+                return '<div class="bx"><div class="cn"><span>' + esc(c.col) + '</span><span class="n">' + c.n.toLocaleString("ja-JP") + "行</span></div>" + some(c.list, 4, 100, function (g) {
+                  var p = pairHtml(g.b, g.a, c.price), f = nm(g.l[0].r);
+                  return det(p.html + '<span class="sb">' + esc(f.n) + (g.l.length > 1 ? " ほか" : "") + '</span><span class="n">' + (c.list.length > 1 || g.l.length !== c.n ? g.l.length.toLocaleString("ja-JP") + "行" : "") + "</span>", function () {
+                    return (p.cut ? '<div class="fu"><div class="b">' + (esc(g.b) || "空") + '</div><div class="a">' + (esc(g.a) || "空") + "</div></div>" : "") + some(g.l, 30, 200, function (x) { var n = nm(x.r); return det(rowNo(x.i) + '<span class="nm">' + esc(n.n) + "</span>" + (n.s ? '<span class="sb">' + esc(n.s) + "</span>" : ""), function () { return dlOf(x.r, d.CH); }); }, "行");
+                  });
+                }, "種類") + "</div>";
+              }, "列") + "</section>";
+            };
+            var tile = function (c, m, n, l) { return '<button type="button" class="t ' + (n ? c : "z") + '" data-t="' + c + '"' + (n ? "" : " disabled") + "><b>" + (n ? m : "") + n.toLocaleString("ja-JP") + "</b><span>" + l + "</span></button>"; };
+            var nt = [];
+            if (d.dupKeys) nt.push("コードが同じ行が " + d.dupKeys.toLocaleString("ja-JP") + "組あります。中身が近い行どうしで比べました。");
+            if (d.positional && d.total) nt.push("コードの列が無いので、行の中身で比べました。");
+            if (d.auditOnly) nt.push("登録・更新の日時だけ違う " + d.auditOnly.toLocaleString("ja-JP") + "行は、同じ行に数えています。");
+            if (opt.note) nt.push(opt.note);
+            var cols = d.removedCols.length || d.addedCols.length ? (d.removedCols.length ? '<section class="r"><h3><i>−</i>消えた列 <em>' + esc(d.removedCols.join("、")) + "</em></h3></section>" : "") + (d.addedCols.length ? '<section class="g"><h3><i>＋</i>増えた列 <em>' + esc(d.addedCols.join("、")) + "</em></h3></section>" : "") : "";
+            var grs = d.byGroup.length > 1 ? '<div class="gr">' + d.byGroup.slice(0, 8).map(function (g) { return "<span>" + esc(g.group) + (g.removed ? '<b class="p1">−' + g.removed.toLocaleString("ja-JP") + "</b>" : "") + (g.added ? '<b class="p2">＋' + g.added.toLocaleString("ja-JP") + "</b>" : "") + (g.changed ? '<b class="p3">→' + g.changed.toLocaleString("ja-JP") + "</b>" : "") + "</span>"; }).join("") + (d.byGroup.length > 8 ? "<span>ほか " + (d.byGroup.length - 8) + "組</span>" : "") + "</div>" : "";
+            root.innerHTML = "<style>" + CSS + '</style><div class="sc"></div><div class="dg" role="dialog" aria-modal="true" aria-label="保存前の確認" tabindex="-1"><div class="hd"><h2>保存前の確認' + (opt.name ? "<small>" + esc(opt.name) + "</small>" : "") + '</h2><button type="button" class="gh _sd-copy">コピー</button><button type="button" class="gh _sd-x" aria-label="閉じる">✕</button></div>' +
+              '<div class="ti">' + tile("r", "−", d.removed, "消えた行") + tile("g", "＋", d.added, "増えた行") + tile("y", "", d.changed, "変わった行") + "</div>" +
+              '<div class="rn">開いた時 <b>' + d.baseN.toLocaleString("ja-JP") + "行</b> → 保存 <b>" + d.curN.toLocaleString("ja-JP") + "行</b></div>" +
+              '<div class="bd">' + grs + cols + list(d.rem, "b", "r", "−", "消えた行") + list(d.add, "c", "g", "＋", "増えた行") + chH() + nt.map(function (x) { return '<p class="nt">' + esc(x) + "</p>"; }).join("") + "</div>" +
+              '<div class="ft"><button type="button" class="_sd-cancel">やめる</button><button type="button" class="ok _sd-ok">' + esc(opt.okLabel || "保存する") + "</button></div></div>";
+            document.body.appendChild(host);
+            var q = function (s) { return root.querySelector(s); }, dg = q(".dg"), ended = false;
+            function done(v) { if (ended) return; ended = true; openNow = null; window.removeEventListener("keydown", onKey, true); host.remove(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); resolve(v); }
+            function onKey(e) {
+              e.stopImmediatePropagation();   // 下の画面の操作（元に戻す・編集など）を動かさない
+              if (e.isComposing) return;
+              if (e.key === "Escape") { e.preventDefault(); done(false); return; }
+              if ((e.ctrlKey || e.metaKey) && /^[sfzyo]$/i.test(e.key)) { e.preventDefault(); return; }
+              if (e.key === "Tab") {
+                var f = Array.prototype.filter.call(root.querySelectorAll("button:not([disabled]),summary"), function (x) { return x.getClientRects().length; }), a = root.activeElement, i = f.indexOf(a);
+                if (!f.length) { e.preventDefault(); return; }
+                if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+                else if (!a) { e.preventDefault(); f[0].focus(); }
+              }
+            }
+            window.addEventListener("keydown", onKey, true);
+            root.addEventListener("toggle", function (e) { var t = e.target; if (!t.open || t._f) return; t._f = 1; t.querySelector(".in").innerHTML = store[+t.getAttribute("data-k")](); }, true);
+            root.addEventListener("click", function (e) {
+              var b = e.target.closest("button"); if (e.target.classList.contains("sc")) return done(false); if (!b) return;
+              if (b.classList.contains("_sd-ok")) done(true);
+              else if (b.classList.contains("_sd-cancel") || b.classList.contains("_sd-x")) done(false);
+              else if (b.classList.contains("_sd-copy")) { var t = text(d); Promise.resolve(opt.copy ? opt.copy(t) : navigator.clipboard.writeText(t)).then(function (r) { b.textContent = r === false ? "コピーできません" : "コピーしました"; }, function () { b.textContent = "コピーできません"; }); }
+              else if (b.hasAttribute("data-t")) { var s = q('[data-s="' + b.getAttribute("data-t") + '"]'); if (s) q(".bd").scrollTop = s.offsetTop - q(".bd").offsetTop - 2; }
+              else if (b.hasAttribute("data-m")) { var w = document.createElement("div"), p = b.parentNode; w.innerHTML = store[+b.getAttribute("data-m")](); var f1 = w.firstElementChild; while (w.firstChild) p.insertBefore(w.firstChild, b); b.remove(); f1 = f1 && (f1.querySelector("summary") || f1); if (f1 && f1.focus) f1.focus({ preventScroll: true }); }
+            });
+            (d.removed || d.removedCols.length ? dg : q("._sd-ok")).focus({ preventScroll: true });   // 消える行があるときは、Enterだけで保存に進まない
+          });
+        }
+        return { compute: compute, show: show, text: text, isOpen: function () { return !!openNow; } };
+      })();
+      // ---- ここまで SaveDiff ----
+
       function buildSaveDiff({ allRows = false } = {}) {
         const base = _diffBaselineRows();
         if (!base) return { available: false, reason: "開いた時点のファイル内容を保持していません（新規シート等）" };
         const cur = _diffCurrentRows(allRows);
-
-        const baseIdx = new Map(), curIdx = new Map();
-        base.headers.forEach((h, i) => { const key = h.trim(); if (key && !baseIdx.has(key)) baseIdx.set(key, i); });
-        cur.headers.forEach((h, i) => { const key = h.trim(); if (key && !curIdx.has(key)) curIdx.set(key, i); });
-        const colLabel = (h, i) => (h === "" ? "(無名列)" : h) + `（${i + 1}列目）`;
-        const commonCols = [], addedCols = [], removedCols = [];
-        const indexedHeaders = (headers) => {
-          const seen = new Map(), columns = new Map();
-          headers.forEach((h, index) => {
-            const n = (seen.get(h) || 0) + 1;
-            seen.set(h, n);
-            columns.set(JSON.stringify([h, n]), { header: h, index });
-          });
-          return columns;
-        };
-        const baseCols = indexedHeaders(base.headers), curCols = indexedHeaders(cur.headers);
-        for (const [id, col] of curCols) {
-          const previous = baseCols.get(id);
-          if (!previous) addedCols.push(colLabel(col.header, col.index));
-          else if (!DIFF_IGNORE_COLS.has(col.header.trim()))
-            commonCols.push({ baseIndex: previous.index, curIndex: col.index,
-              label: colLabel(col.header, col.index) });
-        }
-        for (const [id, col] of baseCols) {
-          if (!curCols.has(id)) removedCols.push(colLabel(col.header, col.index));
-        }
-
-        // キー列を決める。見つからない場合は行の並び順で突き合わせる（並べ替えると差分が出る）
-        const keyCols = DIFF_KEY_SETS.find((set) => set.every((h) => baseIdx.has(h) && curIdx.has(h))) || null;
-        const keyOf = (row, idx) => keyCols ? keyCols.map((h) => row[idx.get(h)] ?? "").join("\u0001") : null;
-
-        // グループの引き当て。列があればそれを使い、無ければ席種エリアマスタ連携から引く
-        const groupCol = DIFF_GROUP_COLS.find((h) => curIdx.has(h) || baseIdx.has(h)) || null;
-        const seatCodeCol = DIFF_SEAT_CODE_COLS.find((h) => curIdx.has(h) || baseIdx.has(h)) || null;
+        // グループの列が無い表は、席種エリアマスタ連携からグループ名を引く
         const master = state.sejMaster;
-        const groupOf = (row, idx) => {
-          if (groupCol && idx.has(groupCol)) {
-            const v = String(row[idx.get(groupCol)] ?? "").trim();
-            if (v) return v;
-          }
-          if (master && master.byCode && master.grpKey && seatCodeCol && idx.has(seatCodeCol)) {
-            const rec = master.byCode[String(row[idx.get(seatCodeCol)] ?? "").trim()];
-            if (rec && rec[master.grpKey]) return String(rec[master.grpKey]);
-          }
-          return "(グループ不明)";
-        };
-
-        const baseMap = new Map(), dupBase = new Set();
-        base.rows.forEach((r, i) => {
-          const k = keyCols ? keyOf(r, baseIdx) : String(i);
-          if (!baseMap.has(k)) baseMap.set(k, []);
-          const bucket = baseMap.get(k);
-          bucket.push(r);
-          if (bucket.length > 1) dupBase.add(k);
-        });
-        const seenCur = new Map(), dupCur = new Set();
-        const byCol = new Map(), byGroup = new Map();
-        const bump = (map, key, field) => {
-          let m = map.get(key);
-          if (!m) { m = { added: 0, removed: 0, changed: 0 }; map.set(key, m); }
-          m[field]++;
-        };
-        const samples = [];
-        let added = 0, changed = 0, same = 0;
-
-        cur.rows.forEach((r, i) => {
-          const k = keyCols ? keyOf(r, curIdx) : String(i);
-          const occurrence = seenCur.get(k) || 0;
-          seenCur.set(k, occurrence + 1);
-          if (occurrence) dupCur.add(k);
-          const bucket = baseMap.get(k);
-          const b = bucket && bucket[occurrence];
-          const grp = groupOf(r, curIdx);
-          if (!b) { added++; bump(byGroup, grp, "added"); return; }
-          const diffCols = [];
-          for (const col of commonCols) {
-            if (String(r[col.curIndex] ?? "") !== String(b[col.baseIndex] ?? "")) diffCols.push(col);
-          }
-          if (!diffCols.length) { same++; return; }
-          changed++;
-          bump(byGroup, grp, "changed");
-          for (const col of diffCols) bump(byCol, col.label, "changed");
-          if (samples.length < 20) {
-            const h0 = diffCols[0];
-            samples.push({
-              group: grp,
-              key: keyCols ? keyCols.map((h) => r[curIdx.get(h)] ?? "").join(" / ") : "行 " + (i + 1),
-              col: h0.label,
-              before: String(b[h0.baseIndex] ?? ""),
-              after: String(r[h0.curIndex] ?? ""),
-              more: diffCols.length - 1,
-            });
-          }
-        });
-
-        let removed = 0;
-        for (const [k, bucket] of baseMap) {
-          for (const b of bucket.slice(seenCur.get(k) || 0)) {
-            removed++;
-            bump(byGroup, groupOf(b, baseIdx), "removed");
+        const hasGroup = [base.headers, cur.headers].some((hs) => hs.some((h) => DIFF_GROUP_COLS.includes(h.trim())));
+        let groupOf = null;
+        if (!hasGroup && master && master.byCode && master.grpKey) {
+          const at = new Map();
+          const codeAt = (hs) => {
+            if (!at.has(hs)) at.set(hs, hs.findIndex((h) => DIFF_SEAT_CODE_COLS.includes(h.trim())));
+            return at.get(hs);
+          };
+          if (codeAt(cur.headers) >= 0 || codeAt(base.headers) >= 0) {
+            groupOf = (row, hs) => {
+              const rec = master.byCode[String(row[codeAt(hs)] ?? "").trim()];
+              return rec && rec[master.grpKey] ? String(rec[master.grpKey]) : "";
+            };
           }
         }
-
-        const total = added + removed + changed;
-        return {
-          available: true, keyCols, groupCol: groupCol || (master ? "席種エリアマスタ連携" : null),
-          addedCols, removedCols, added, removed, changed, same, total,
-          byCol: [...byCol.entries()].map(([col, v]) => ({ col, n: v.changed })).sort((a, b) => b.n - a.n),
-          byGroup: [...byGroup.entries()].map(([group, v]) => ({ group, ...v }))
-            .sort((a, b) => (b.added + b.removed + b.changed) - (a.added + a.removed + a.changed)),
-          samples,
-          dupKeys: new Set([...dupBase, ...dupCur]).size,
-          positional: !keyCols,
-        };
-      }
-
-      // 差分サマリをテキストにする（コピー用・ステータス用）
-      function formatSaveDiff(d) {
-        if (!d.available) return d.reason;
-        const lines = [];
-        lines.push(`元データ（開いた時点）との差分: 追加 ${d.added}行 / 削除 ${d.removed}行 / 変更 ${d.changed}行 / 変更なし ${d.same}行`);
-        lines.push(`突合キー: ${d.keyCols ? d.keyCols.join(" + ") : "キー列が見つからないため行の並び順で比較（並べ替えると全行が変更扱いになります）"}`);
-        if (d.addedCols.length) lines.push(`追加された列: ${d.addedCols.join(", ")}`);
-        if (d.removedCols.length) lines.push(`無くなった列: ${d.removedCols.join(", ")}`);
-        if (d.dupKeys) lines.push(`※ 重複したキーが ${d.dupKeys} 種類あります。同じキーの行は出現順で突合するため、変更件数は曖昧です`);
-        if (d.byGroup.length) {
-          lines.push("");
-          lines.push("グループ別:");
-          for (const g of d.byGroup) lines.push(`  ${g.group}: 追加${g.added} / 削除${g.removed} / 変更${g.changed}`);
-        }
-        if (d.byCol.length) {
-          lines.push("");
-          lines.push("列ごとの変更件数:");
-          for (const c of d.byCol) lines.push(`  ${c.col}: ${c.n}`);
-        }
-        if (d.samples.length) {
-          lines.push("");
-          lines.push("変更の例:");
-          for (const s of d.samples) {
-            lines.push(`  [${s.group}] ${s.key} / ${s.col}: 「${s.before}」→「${s.after}」${s.more ? `ほか${s.more}列` : ""}`);
-          }
-        }
-        lines.push("");
-        lines.push("※ 監査列(create_dt / update_dt / create_user / update_user)は差分から除外しています");
-        return lines.join("\n");
+        // no: 1 … 画面の行番号（データの1行目が1）にそろえる
+        const d = SaveDiff.compute(base, cur, { groupOf, ignore: DIFF_IGNORE_COLS, no: 1 });
+        d.auditOnly = 0; // 監査列は開くときに空にしているので、毎回の注意書きは出さない
+        return d;
       }
 
       // 差分を見せて保存の可否を確認する。true=保存する / false=やめる
-      function showSaveDiffDialog(d) {
-        return new Promise((resolve) => {
-          document.querySelector("._save-diff-ov")?.remove();
-          const esc = escHtml;
-          const warn = [];
-          if (d.positional) warn.push("キー列が見つからないため<b>行の並び順</b>で比較しています。並べ替えていると全行が変更扱いになります。");
-          if (d.dupKeys) warn.push(`キーが重複しています（<b>${d.dupKeys}種類</b>）。同じキーの行は出現順で突合するため、変更件数は曖昧です。`);
-          if (d.removed) warn.push(`<b>${d.removed}行が無くなります。</b>席種エリアコードの付け替えは「削除＋追加」として出るので、意図した付け替えか確認してください。`);
-          if (d.byGroup.length > 1) warn.push(`変更が <b>${d.byGroup.length}グループ</b> にまたがっています。対象グループ以外に変更が出ていないか確認してください。`);
-
-          const groupRows = d.byGroup.map((g) =>
-            `<tr><td style="padding:2px 8px">${esc(g.group)}</td>
-             <td style="padding:2px 8px;text-align:right">${g.added || ""}</td>
-             <td style="padding:2px 8px;text-align:right">${g.removed || ""}</td>
-             <td style="padding:2px 8px;text-align:right">${g.changed || ""}</td></tr>`).join("");
-          const colRows = d.byCol.slice(0, 12).map((c) =>
-            `<tr><td style="padding:2px 8px">${esc(c.col)}</td><td style="padding:2px 8px;text-align:right">${c.n}</td></tr>`).join("");
-          const sampleRows = d.samples.slice(0, 8).map((s) =>
-            `<li style="margin:2px 0">[${esc(s.group)}] ${esc(s.key)} / <b>${esc(s.col)}</b>:
-             「${esc(s.before)}」→「${esc(s.after)}」${s.more ? `<span style="color:var(--text-dim)">ほか${s.more}列</span>` : ""}</li>`).join("");
-
-          const ov = document.createElement("div");
-          ov.className = "modal-overlay _save-diff-ov";
-          ov.innerHTML = `<div class="modal-dialog" style="max-width:760px;max-height:82vh;overflow:auto">
-            <div class="modal-title">保存前の確認: 元データから何が変わるか</div>
-            <p style="font-size:13px;margin:8px 0;line-height:1.7">
-              追加 <strong>${d.added}</strong>行 ／ 削除 <strong>${d.removed}</strong>行 ／ 変更 <strong>${d.changed}</strong>行
-              <span style="color:var(--text-dim)">（変更なし ${d.same}行）</span><br>
-              <span style="font-size:12px;color:var(--text-dim)">突合キー: ${d.keyCols ? esc(d.keyCols.join(" + ")) : "行の並び順"}</span>
-            </p>
-            ${warn.length ? `<div style="background:#fff4e5;border:1px solid #f0b37e;border-radius:4px;padding:8px 10px;font-size:12.5px;line-height:1.7;margin:6px 0">
-              ${warn.map((w) => "・" + w).join("<br>")}</div>` : ""}
-            ${d.addedCols.length || d.removedCols.length ? `<p style="font-size:12.5px;margin:6px 0">
-              ${d.addedCols.length ? `追加された列: <b>${esc(d.addedCols.join(", "))}</b><br>` : ""}
-              ${d.removedCols.length ? `無くなった列: <b>${esc(d.removedCols.join(", "))}</b>` : ""}</p>` : ""}
-            ${groupRows ? `<div style="margin:10px 0 4px;font-size:12.5px;font-weight:600">グループ別の変更件数</div>
-              <table style="font-size:12.5px;border-collapse:collapse;width:100%">
-                <tr style="background:var(--header-bg)"><th style="text-align:left;padding:2px 8px">グループ</th>
-                <th style="padding:2px 8px">追加</th><th style="padding:2px 8px">削除</th><th style="padding:2px 8px">変更</th></tr>
-                ${groupRows}</table>` : ""}
-            ${colRows ? `<div style="margin:10px 0 4px;font-size:12.5px;font-weight:600">列ごとの変更件数</div>
-              <table style="font-size:12.5px;border-collapse:collapse"><tr style="background:var(--header-bg)">
-              <th style="text-align:left;padding:2px 8px">列</th><th style="padding:2px 8px">件数</th></tr>${colRows}</table>` : ""}
-            ${sampleRows ? `<div style="margin:10px 0 4px;font-size:12.5px;font-weight:600">変更の例</div>
-              <ul style="font-size:12px;margin:0;padding-left:18px;line-height:1.6">${sampleRows}</ul>` : ""}
-            <p style="font-size:11.5px;color:var(--text-dim);margin:10px 0 0">
-              監査列(create_dt / update_dt / create_user / update_user)は差分から除外しています。
-              比較の基準は「このファイルを開いた時点の内容」で、保存しても基準は変わりません。</p>
-            <div class="modal-btns" style="flex-wrap:wrap">
-              <button class="_sd-copy btn-default">レポートをコピー</button>
-              <button class="_sd-cancel btn-default">保存しない</button>
-              <button class="_sd-ok btn-primary">この内容で保存</button>
-            </div>
-          </div>`;
-          document.body.appendChild(ov);
-          const done = (v) => { ov.remove(); resolve(v); };
-          ov.querySelector("._sd-cancel").onclick = () => done(false);
-          ov.querySelector("._sd-ok").onclick = () => done(true);
-          ov.querySelector("._sd-copy").onclick = async () => {
-            try {
-              await navigator.clipboard.writeText(formatSaveDiff(d));
-              ov.querySelector("._sd-copy").textContent = "コピーしました";
-            } catch { ov.querySelector("._sd-copy").textContent = "コピーできません"; }
-          };
-          ov.onkeydown = (e) => { if (e.key === "Escape") done(false); };
-          ov.querySelector("._sd-ok").focus();
+      function showSaveDiffDialog(d, { partial = false } = {}) {
+        return SaveDiff.show(d, {
+          name: state.fileName || "",
+          note: partial ? "絞り込みで見えている行だけを保存します。見えていない行は「消えた行」に入ります。" : "",
         });
       }
 
@@ -9620,13 +9703,10 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           console.warn("[保存差分] 算出に失敗:", e);
           saveDiff = { available: false, reason: "差分を算出できませんでした: " + e.message };
         }
-        // 列の追加・削除やキー重複は、行の差分件数が0でも保存前に確認する。
-        // 重複キーがあると対応づけ自体が曖昧で、変更行を数え落とす可能性がある。
-        const needsDiffReview = saveDiff.available &&
-          (saveDiff.total > 0 || saveDiff.addedCols.length > 0 ||
-           saveDiff.removedCols.length > 0 || saveDiff.dupKeys > 0);
+        // 列の追加・削除は、行の差分件数が0でも保存前に確認する。
+        const needsDiffReview = saveDiff.available && saveDiff.needs;
         if (needsDiffReview) {
-          if (!(await showSaveDiffDialog(saveDiff))) {
+          if (!(await showSaveDiffDialog(saveDiff, { partial: !isFullSave }))) {
             setStatus("保存をキャンセルしました");
             return;
           }
@@ -9888,7 +9968,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
             const val = (ci < row.length ? row[ci] : "") ?? "";
             if (
               f.type === "text" &&
-              !val.toLowerCase().includes(f.query.toLowerCase())
+              !textFilterHit(val, f)
             ) {
               match = false;
               break;
@@ -9944,6 +10024,20 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         renderBody();
       }
 
+      // 文字の条件（Excelのテキストフィルターと同じ考え方。全角半角・大文字小文字は区別しない）
+      const TEXT_FILTER_OPS = [["has", "を含む"], ["nohas", "を含まない"], ["eq", "と同じ"], ["ne", "と違う"], ["st", "で始まる"], ["nost", "で始まらない"], ["en", "で終わる"]];
+      function textFilterHit(val, f) {
+        const key = (s) => String(s ?? "").normalize("NFKC").toLowerCase();
+        const v = key(val), q = key(f.query), op = f.op || "has";
+        if (op === "nohas") return !v.includes(q);
+        if (op === "eq") return v.trim() === q;
+        if (op === "ne") return v.trim() !== q;
+        if (op === "st") return v.startsWith(q);
+        if (op === "nost") return !v.startsWith(q);
+        if (op === "en") return v.endsWith(q);
+        return v.includes(q);
+      }
+
       // ===== フィルタードロップダウン =====
       let _filterAnchor = null;
       function openFilterDropdown(col, anchorEl) {
@@ -9972,12 +10066,19 @@ body.vertical-headers .cmp-table thead tr:first-child th {
           : "いまは絞り込みなし（全件表示）";
         dd.appendChild(curBox);
 
-        // テキスト検索
+        // テキスト検索（条件を選んで絞り込む）
+        const opSelect = document.createElement("select");
+        opSelect.className = "fd-search";
+        opSelect.setAttribute("aria-label", "文字の条件");
+        TEXT_FILTER_OPS.forEach(([v, label]) => opSelect.add(new Option("文字" + label, v)));
+        opSelect.value = (cur?.type === "text" && cur.op) || "has";
+        opSelect.onkeydown = (e) => { if (e.key === "Escape") closeFilterDropdown(); e.stopPropagation(); };
+        dd.appendChild(opSelect);
         const textInput = document.createElement("input");
         textInput.className = "fd-search";
         textInput.type = "search";
-        textInput.setAttribute("aria-label", "テキストで部分一致検索");
-        textInput.placeholder = "テキストで部分一致検索...";
+        textInput.setAttribute("aria-label", "絞り込む文字");
+        textInput.placeholder = "文字を入力（例: ｱｳﾄﾚｯﾄ）";
         if (cur?.type === "text") textInput.value = cur.query;
         dd.appendChild(textInput);
 
@@ -9987,7 +10088,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
         applyTextBtn.textContent = "テキストで絞り込み";
         applyTextBtn.onclick = () => {
           const q = textInput.value.trim();
-          if (q) state.columnFilters[col] = { type: "text", query: q };
+          if (q) state.columnFilters[col] = { type: "text", query: q, op: opSelect.value };
           else delete state.columnFilters[col];
           resetForceVisible();
           closeFilterDropdown();
@@ -14835,7 +14936,7 @@ body.vertical-headers .cmp-table thead tr:first-child th {
       // 条件を人が読める文にする（見出しのツールチップ・絞り込み中バー・フィルター設定画面で共通）
       function describeFilter(f) {
         if (!f) return "";
-        if (f.type === "text") return `「${f.query}」を含む`;
+        if (f.type === "text") return `「${f.query}」${(TEXT_FILTER_OPS.find((o) => o[0] === (f.op || "has")) || ["", "を含む"])[1]}`;
         if (f.type === "range") {
           if (f.min !== null && f.max !== null) return `${f.min} 以上 ${f.max} 以下`;
           return f.min !== null ? `${f.min} 以上` : `${f.max} 以下`;

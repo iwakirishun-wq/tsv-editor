@@ -32,9 +32,9 @@ with sync_playwright() as p:
           return buildSaveDiff();
         }""")
         assert (result["added"], result["removed"], result["changed"]) == (0, 0, 1)
-        assert result["byGroup"] == [
-            {"group": "B", "added": 0, "removed": 0, "changed": 1}
-        ]
+        assert [
+            (g["group"], g["added"], g["removed"], g["changed"]) for g in result["byGroup"]
+        ] == [("B", 0, 0, 1)]
 
         load(page, "1\tC\tS1\tA\told\n1\tC\tS2\tB\told\n")
         page.evaluate("""() => {
@@ -42,14 +42,14 @@ with sync_playwright() as p:
           void doSaveFile();
         }""")
         page.locator("._ss-filtered").click()
-        page.locator("._save-diff-ov").wait_for()
-        assert "削除 1" in page.locator("._save-diff-ov").inner_text()
+        page.locator("._save-diff-ov .dg").wait_for()
+        assert "−1" in page.locator("._save-diff-ov .t").first.inner_text()
         page.locator("._sd-cancel").click()
 
-        load(page, "1\tC\tS1\tA\told\n1\tC\tS1\tA\told\n")
-        page.evaluate("void doSaveFile()")
-        page.locator("._save-diff-ov").wait_for()
-        assert "キーが重複" in page.locator("._save-diff-ov").inner_text()
+        load(page, "1\tC\tS1\tA\told\n1\tC\tS1\tA\told2\n")
+        page.evaluate("state.data[1][4] = 'changed'; void doSaveFile()")
+        page.locator("._save-diff-ov .dg").wait_for()
+        assert "コードが同じ行が 1組" in page.locator("._save-diff-ov .dg").inner_text()
         page.locator("._sd-cancel").click()
 
         load(page, "1\tC\tS1\tA\told\n1\tC\tS2\tB\told\n")
@@ -58,8 +58,8 @@ with sync_playwright() as p:
           state.data.forEach((row) => row.push(''));
           void doSaveFile();
         }""")
-        page.locator("._save-diff-ov").wait_for()
-        assert "追加された列" in page.locator("._save-diff-ov").inner_text()
+        page.locator("._save-diff-ov .dg").wait_for()
+        assert "増えた列" in page.locator("._save-diff-ov .dg").inner_text()
         page.locator("._sd-cancel").click()
         print("save diff UI: 4 scenarios passed")
     finally:
