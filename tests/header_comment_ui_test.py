@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     try:
-        for name in ("index.html", "gas/index.html"):
+        for name in ("index.html",):  # gas/ は更新を終えた古い版
             page = browser.new_page()
             page.goto((ROOT / name).as_uri())
             page.wait_for_load_state("networkidle")
