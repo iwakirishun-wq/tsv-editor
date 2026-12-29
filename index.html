@@ -2380,6 +2380,9 @@ body.vertical-headers .cmp-table thead tr:first-child th {
 /* ===== 席種カラー照合（2026-12-24） ===== */
 .sc-note { display: inline-block; margin-top: 1px; padding: 0 4px; border-radius: 3px; font-size: 10px; line-height: 1.5; background: #fff; border: 1px solid #d1d5db; color: #57606a; }
 .sc-note.ng { color: #dc2626; border-color: #f1aeb5; }
+.sc-note.ok { color: #1e6b41; border-color: #a7d7b9; }
+.sc-note.ns { white-space: nowrap; }
+td.ns-fill > span:not(.sc-note) { color: inherit !important; }
 /* SC:CSS:END */
 /* CK:CSS:START */
 /* checks.js の画面（app.css から写したもの。mkcss.py で作り直す） */
@@ -3083,7 +3086,7 @@ label.fl-it { cursor: pointer; }
         <div class="rb-group">
           <div class="rb-buttons">
             <div class="rb-btn-wrap">
-              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換・席種カラー照合&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
+              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換・席種カラー照合・南北の色分け（もてぎ）&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
                 <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line><line x1="12" y1="3" x2="12" y2="21"></line><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="7.5" cy="16.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="16.5" r="1.2" fill="currentColor"></circle></svg></span>
                 <span>席種エリア&#10;マスタチェック</span>
               </button>
@@ -3097,6 +3100,7 @@ label.fl-it { cursor: pointer; }
                 <label><input type="checkbox" data-flag="kanaCheck"> カナ検査</label>
                 <label><input type="checkbox" data-flag="bikoHtmlCheck"> 備考HTML変換</label>
                 <label><input type="checkbox" data-flag="seatColorCheck"> 席種カラー照合</label>
+                <label><input type="checkbox" data-flag="northSouthCheck"> 南北の色分け（もてぎ）</label>
               </div>
             </div>
             <div class="rb-btn-wrap">
@@ -4013,7 +4017,29 @@ label.fl-it { cursor: pointer; }
     });
     return { C: C, items: out, seen: seen, target: target, ok: okN, inv: inv };
   }
-  root.GateCheck = { GATE: GATE, RULES: RULES, rulesFor: rulesFor, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run };
+  // 表の色分け（もてぎの南・北の行だけ）: 備考・ゲート用公演種別１・表示カラーコードがそろっているか。対象外の行は null
+  // v = { code, nm, grp, park, color, memo, gate }（1行分）
+  function northSouth(v, colors) {
+    var s = function (x) { return String(x == null ? "" : x).trim(); }, code = nk(s(v.code)), grp = nk(s(v.grp)), g = nk(s(v.gate)), cl = s(v.color).toLowerCase(), park = /^(駐車券|1)$/.test(nk(s(v.park)));
+    if (/^S/i.test(code) || /^鈴鹿_/.test(grp) || !(/^M/i.test(code) || /^もてぎ_/.test(grp))) return null;
+    var x = dirOf(s(v.memo)), memo = park || /^(6|13|14)$/.test(g) ? x.d : "", dir = memo, from = "備考";
+    if (!dir && !x.not && (park || /^(6|13|14)$/.test(g))) { var m = nk(s(v.nm)).match(/([南北])(?:駐車|ゲート)/); if (m) { dir = m[1]; from = "名前"; } }
+    if (dir !== "南" && dir !== "北" && g !== "13" && g !== "14") return null;
+    var t = { headers: ["席種エリアコード", "席種エリア管理名", "グループ名", "駐車券フラグ", "表示カラーコード", "備考", "ゲート用公演種別1"], rows: [[s(v.code), s(v.nm), s(v.grp), s(v.park), s(v.color), s(v.memo), s(v.gate)]] };
+    var it = run(t, { inv: true, colors: colors }).items[0], C = t.headers, D = dirs(colors), f = {};
+    if (it) it.fields.forEach(function (y) { f[C[y.c]] = y.val; });
+    var two = g === "6" && dir !== "北・南" && /2輪/.test(nk(s(v.nm))), op = dir === "南" ? "北" : dir === "北" ? "南" : "";
+    var r = { dir: memo === "南" || memo === "北" ? memo : "", memoColor: memo === "南" || memo === "北" ? D[memo].color : "", gateColor: g === "13" ? D["北"].color : g === "14" ? D["南"].color : g === "6" ? D["北・南"].color : "", memoNote: "", gateNote: "", colorNote: "", ok: "" };
+    var gf = f["ゲート用公演種別1"], cf = f["表示カラーコード"];
+    if (op && g === D[op].gate && cl === D[op].color) r.memoNote = from + "は" + dir + "・番号と色は" + op;
+    else {
+      if (gf !== undefined && gf !== g) r.gateNote = dir ? from + "は" + dir : "番号を確認";
+      if (cf !== undefined && cf.toLowerCase() !== cl) r.colorNote = "色は" + cf.toLowerCase();
+    }
+    if (!r.memoNote && !r.gateNote && !r.colorNote) r.ok = two ? "2輪は6で可" : dir ? "一致" : "番号と色が一致";
+    return r;
+  }
+  root.GateCheck = { GATE: GATE, RULES: RULES, rulesFor: rulesFor, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run, northSouth: northSouth };
 })(typeof window !== "undefined" ? window : globalThis);
 /* 操作見本用のダミーデータ（実在の公演・価格ではありません） */
 window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会場座席コード\t券種コード\t券種名\t販売価格区分\t会員ランク区分\t会員ランク名\t販売経路区分\t前売価格\t当日価格\t販売開始日時\t販売終了日時\tアップグレード該当フラグ\tアップグレード元席種エリアコード\tアップグレード元席種エリア名\tアップグレード元会場座席コード\tアップグレード元券種コード\tアップグレード元券種名\nS001\tS指定席\tRESV01\tK01\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK02\t子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5000\t5300\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK03\t幼児\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4200\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5300\t5600\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t13000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nX005\tX席\tRESV05\tK10\t大人\t会員\t会員ランクA\t会員ランクA\t店頭\t25000\t25000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nP007\tPERIOD元\tRESV07\tK12\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 21:00\t\t\t\t\t\t\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/10 21:00\t\t\t\t\t\t\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t30000\t31000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t3000\t3200\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK02\t子供\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK03\t幼児\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t999999\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK07\t3歳以上共通\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t500\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tE010\t自由エリア\tRESV10\tK15\t大人\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tX005\tX席\tRESV05\tK10\t大人\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t2000\t2026/06/01 11:00\t2026/07/10 21:00\t該当\tP007\tPERIOD元\tRESV07\tK12\t大人\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t22000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tV004\tVC-2\tRESV04\tK09\t大人", "master": "追加更新\t席種エリアコード\t席種エリア管理名\t席種エリア表示名\t表示略称\tグループ名\t指定席自由席区分\t席種在庫管理種別\t入場可能フラグ\tボックス席フラグ\t席数\t駐車券フラグ\t車両番号登録フラグ\t駐車券連携フラグ\t単日入場フラグ\t位置種別\t表示カラーコード\t備考\t席種グループ名1\t席種グループ名２\tゲート用公演種別１\t特典フラグ\t席種連番\t外部在庫状況表示対象フラグ\t外部在庫状況表示並び順\t入場ゲートエリア\tフロント決済画面表示フラグ\tPPVフラグ\tPPV視聴URL\tPPVフロント表示内容\t有効無効フラグ\n\tS001\tS指定席\tS指定席\tS席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#2a78d6\t※見本の備考です\tS席\tS席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tA002\tAエリア席\tAエリア席\tA席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#1baf7a\t\tA席\tA席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tF003\t自由席(3日通し前売)\t自由席(3日通し前売)\t自由席\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#d8d7d0\t※見本：3日間有効\t自由席\t自由席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tV004\tVC-2\tVC-2\tVC-2\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#4a3aa7\t\tVC-2\tVC-2\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tX005\tX席\tX席\tX席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eda100\t\tX席\tX席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tY006\tY席\tY席\tY席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e87ba4\t\tY席\tY席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP007\tPERIOD元\tPERIOD元\tP元\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eb6834\t\tP元\tP元\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP008\tPERIOD先\tPERIOD先\tP先\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e34948\t\tP先\tP先\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tZ009\tZ席\tZ席\tZ席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#008300\t\tZ席\tZ席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tE010\t自由エリア\t自由エリア\t自由\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#8a8a8a\t\t自由\t自由\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効"};
@@ -5164,6 +5190,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         gateView: false,     // gate_stage_typ1 にゲート名を併記
         parkingCheck: false, // 席種エリアコード6桁目P ⇔ 駐車券フラグ1 の検査
         seatColorCheck: false, // 表示カラーコードを席種ごとの色の表と照らす（判定は seatcolor.js）
+        northSouthCheck: false, // もてぎの南・北の行の備考・ゲート番号・色を同じ色で塗って照らす
         singleDayCheck: false, // 単日入場フラグ（複数日有効の駐車券・引換券は1、1日だけ有効なら不要）
         kanaCheck: false,    // 全角カタカナ検出（半角カナ必須フィールド用）
         boxCheck: false,     // 区画席（（〇名）席種）の設定検査
@@ -5246,16 +5273,16 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
       // 検品トグル各項目のラベルと、統合ボタンが束ねている項目一覧（ドロップダウンUIと共有）
       const INSPECT_FLAG_LABELS = {
         colorView: "カラー表示", gateView: "ゲート表示", parkingCheck: "駐車券検査", singleDayCheck: "単日入場検査",
-        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換", seatColorCheck: "席種カラー照合",
+        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換", seatColorCheck: "席種カラー照合", northSouthCheck: "南北の色分け（もてぎ）",
         sejWordLenCheck: "Word文字数チェック(50字超)",
       };
       const INSPECT_GROUPS = {
-        "btn-seatmaster-check": ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck"],
+        "btn-seatmaster-check": ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "northSouthCheck"],
         "btn-sej-check": ["kanaCheck", "sejWordLenCheck"],
       };
       // タブごとに保存・復元する検品トグル（タブ切り替えで勝手にOFFにならないようにする）。
       // spaceCheckはマスタ非依存・全列対象でデータ構造に紐づかないため全タブ共通のまま（ここには含めない）。
-      const INSPECT_TAB_FLAGS = ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "sejWordLenCheck", "ikkatsuCheck"];
+      const INSPECT_TAB_FLAGS = ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "northSouthCheck", "sejWordLenCheck", "ikkatsuCheck"];
       // ===== 席種エリアマスタ「日本語ヘッダー版」(NEW席種エリアマスタ一覧_*.tsv) 対応 =====
       // 従来マスタは英語ヘッダー(seat_type_area_cd, nte …)・値は 1/0。新形式は日本語ヘッダー
       // (席種エリアコード, 備考 …)・値は「入場可能」「対象外」等の語で、先頭に「追加更新」列が付く。
@@ -5532,6 +5559,11 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         if (key === "seatColorCheck") {
           const why = window.SeatColorUI && window.SeatColorUI.reason();
           if (why) return why;
+        }
+        if (key === "northSouthCheck") {
+          if (!_hasHeader("nte") || !_hasHeader("gate_stage_typ1") || !_hasHeader("disp_color_cd")) {
+            return "対象列(備考/ゲート用公演種別/表示カラーコード)がありません";
+          }
         }
         if (key === "bikoHtmlCheck") {
           // 席種エリアマスタ等の自データnte列をHTML表示する機能。SEJのword列は sejWordLenCheck（文字数）が担当
@@ -9825,7 +9857,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         }
         // 検品表示トグル（チケットタブ）: 関連項目をまとめたグループボタン
         $("btn-seatmaster-check").onclick = () => {
-          toggleInspectGroup(["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck"], "btn-seatmaster-check", "席種エリアマスタチェック");
+          toggleInspectGroup(["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "northSouthCheck"], "btn-seatmaster-check", "席種エリアマスタチェック");
         };
         $("btn-sej-check").onclick = () => {
           toggleInspectGroup(["kanaCheck", "sejWordLenCheck"], "btn-sej-check", "SEJチェック");
@@ -12298,7 +12330,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
           visCols.join(",") + "|" + rowH + "|" +
           visCols.map((c) => state.colWidths[c] || 80).join(",") + "|" +
           [state.colorView, state.gateView, state.parkingCheck, state.singleDayCheck, state.boxCheck,
-           state.kanaCheck, state.bikoHtmlCheck, state.seatColorCheck, state.ikkatsuCheck,
+           state.kanaCheck, state.bikoHtmlCheck, state.seatColorCheck, state.northSouthCheck, state.ikkatsuCheck,
            state.sejWordLenCheck, state.spaceCheck, !!state.sejMaster, state.wrapCells]
             .map((b) => (b ? 1 : 0)).join("")
         );
@@ -12545,6 +12577,13 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         const _ck = window.ChecksUI ? window.ChecksUI.marks() : null; // チェック表示の印
         const _sc = state.seatColorCheck && window.SeatColorUI ? window.SeatColorUI.prepare() : null; // 席種カラー照合
         const colorColIdx = state.colorView ? _hIdx("disp_color_cd") : -1;
+        // 南北の色分け（もてぎ）: 対象の列と、色の決まり（番号ごとの色）を1度だけ用意
+        let ns = null, nsRow = null, nsRowIdx = -1;
+        if (state.northSouthCheck && window.GateCheck) {
+          ns = { code: _hIdx("seat_type_area_cd"), nm: _hIdx("seat_type_area_disp_nm"), nm2: _hIdx("seat_type_area_control_nm"), grp: _hIdx("grp_nm"), park: _hIdx("parking_ticket_flg"), color: _hIdx("disp_color_cd"), memo: _hIdx("nte"), gate: _hIdx("gate_stage_typ1"), colors: null };
+          if (ns.memo === -1 || ns.gate === -1 || ns.color === -1) ns = null;
+          else if (window.ChecksUI && window.SeatColor) ns.colors = window.SeatColor.gateRules(window.ChecksUI.CK.colorRules(), "mp");
+        }
         const nteColIdx = state.bikoHtmlCheck ? _hIdx("nte") : -1;
         const gateColIdx = state.gateView ? _hIdx("gate_stage_typ1") : -1;
         const gateMap = gateColIdx !== -1 ? getGateMap() : null;
@@ -12757,6 +12796,29 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
             if (j === colorColIdx && cellVal) {
               const cs = smColorStyle(cellVal);
               if (cs) extraStyle += `background-color:#${cs.hex};color:${cs.fg};`;
+            }
+            // 南北の色分け（もてぎ）: 備考・番号・色をそれぞれが指す色で塗り、合わない所に印
+            if (ns && (j === ns.memo || j === ns.gate || j === ns.color)) {
+              if (nsRowIdx !== i) {
+                const at = (k) => (k === -1 ? "" : row[k]);
+                nsRowIdx = i;
+                nsRow = window.GateCheck.northSouth({ code: at(ns.code), nm: `${at(ns.nm)} ${at(ns.nm2)}`, grp: at(ns.grp), park: at(ns.park), color: at(ns.color), memo: at(ns.memo), gate: at(ns.gate) }, ns.colors);
+              }
+              if (nsRow) {
+                const fill = j === ns.memo ? nsRow.memoColor : j === ns.gate ? nsRow.gateColor : cellVal;
+                const cs = fill ? smColorStyle(fill) : null;
+                // 検索の当たり表示は消さない。備考は長い文なので左の帯とうすい色、番号と色の列はそのままの色
+                if (cs && !cls.includes("search-hit")) {
+                  cls.push("ns-fill");
+                  if (j === ns.memo) extraStyle += `background:linear-gradient(90deg,#${cs.hex} 0 8px,#${cs.hex}40 8px) !important;color:#171717;padding-left:12px;`;
+                  else extraStyle += `background-color:#${cs.hex} !important;color:${cs.fg};`;
+                }
+                const tag = (kind, text, title) => `<br><span class="sc-note ns ${kind}" title="${escHtml(title)}">${escHtml(text)}</span>`;
+                if (j === ns.memo && nsRow.memoNote) displayVal += tag("ng", "✗ " + nsRow.memoNote.replace(/^.*?・/, ""), nsRow.memoNote);
+                else if (j === ns.gate && nsRow.gateNote) displayVal += tag("ng", "✗" + (nsRow.dir || ""), nsRow.gateNote);
+                else if (j === ns.color && nsRow.colorNote && !(_sc && _sc.map.get(i)?.kind === "ng")) displayVal += tag("ng", "✗ " + nsRow.colorNote.replace("色は", ""), nsRow.colorNote);
+                else if (j === ns.gate && nsRow.ok) displayVal += tag("ok", "✓", nsRow.ok);
+              }
             }
             // 席種カラー照合: 表の色と違う（✗）／決まりがまだ無い（未反映）
             if (_sc && j === _sc.col && _sc.map.has(i)) displayVal = window.SeatColorUI.note(cls, displayVal, _sc.map.get(i));
@@ -15785,7 +15847,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         if (_bm) { _bm.classList.remove("active-state"); _bm.setAttribute("aria-pressed","false"); }
         document.body.classList.remove("marker-mode");
         // 検品表示トグルは現在のデータの列構成に紐づくため、別ファイル/タブへ持ち越さずリセットする
-        ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "sejWordLenCheck", "ikkatsuCheck"].forEach((k) => { state[k] = false; });
+        ["colorView", "gateView", "parkingCheck", "singleDayCheck", "boxCheck", "kanaCheck", "bikoHtmlCheck", "seatColorCheck", "northSouthCheck", "sejWordLenCheck", "ikkatsuCheck"].forEach((k) => { state[k] = false; });
         const _bik = $("btn-ikkatsu-check");
         if (_bik) { _bik.classList.remove("active-state"); _bik.setAttribute("aria-pressed", "false"); }
         syncInspectUI();
