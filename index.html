@@ -2382,6 +2382,8 @@ body.vertical-headers .cmp-table thead tr:first-child th {
 .sc-note.ng { color: #dc2626; border-color: #f1aeb5; }
 .sc-note.ok { color: #1e6b41; border-color: #a7d7b9; }
 .sc-note.ns { white-space: nowrap; }
+.rb-dropdown .rb-dd-btn { margin: 4px -4px 0; padding: 6px 8px; border: 1px solid var(--rb-border); border-radius: 4px; background: #fff; color: #185c37; font: inherit; font-weight: 600; cursor: pointer; text-align: center; }
+.rb-dropdown .rb-dd-btn:hover { background: #e5f1ea; }
 td.ns-fill > span:not(.sc-note) { color: inherit !important; }
 /* SC:CSS:END */
 /* CK:CSS:START */
@@ -2587,6 +2589,22 @@ td.ns-fill > span:not(.sc-note) { color: inherit !important; }
 .ckr .pr-gt{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 2px}
 .ckr .pr-gt button{font-size:12.5px;min-height:32px;padding:3px 10px}
 .ckr .pr-rule{border-collapse:collapse;font-size:12.5px;margin:0 0 4px}
+.ckr .cd.off{opacity:.55}
+.ckr .cd-h{display:flex;align-items:center;gap:8px}
+.ckr .cd-on{display:flex;align-items:center;min-height:34px}
+.ckr .cd-b{flex:1;display:flex;align-items:center;gap:8px;border:none;background:transparent;text-align:left;padding:4px 0}
+.ckr .cd-s{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%;border:none;background:transparent;text-align:left;padding:4px 0 0;font-size:12.5px}
+.ckr .cd-k{color:var(--muted);font-size:12px;margin:0}
+.ckr p.cd-k{margin:12px 0 4px}
+.ckr .cd-t{border:1px solid var(--line);border-radius:4px;padding:2px 7px;background:var(--panel2)}
+.ckr .cd-t.th{border-width:1px 1px 1px 6px;background:var(--panel)}
+.ckr .cd-r{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
+.ckr .cd-r select,.ckr .cd-r input{min-height:36px;min-width:0;max-width:100%}
+.ckr .cd-r select{flex:1 1 7em}
+.ckr .cd-r input{flex:2 1 8em}
+.ckr .cd-c{display:flex;gap:8px;align-items:flex-end}
+.ckr .cd-c .field{flex:1}
+.ckr .cd-c input[type=color]{width:52px;height:40px;min-height:40px;padding:3px;border:1px solid var(--line);border-radius:4px;background:#fff;flex:none;margin-bottom:8px}
 .ckr .pr-rule td{border:1px solid var(--line);padding:3px 9px;white-space:nowrap}
 .ckr .pr-f .old.eq{color:var(--muted);text-decoration:none}
 @media (pointer:coarse){.ckr .pr-gt button{min-height:44px}}
@@ -3086,7 +3104,7 @@ label.fl-it { cursor: pointer; }
         <div class="rb-group">
           <div class="rb-buttons">
             <div class="rb-btn-wrap">
-              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換・席種カラー照合・南北の色分け（もてぎ）&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
+              <button class="rb-btn" id="btn-seatmaster-check" title="席種エリアマスタに関連するチェックをまとめて切り替えます&#10;カラー表示・ゲート表示・駐車券検査・単日入場検査・区画席検査・カナ検査・備考HTML変換・席種カラー照合・条件の色分け&#10;旧形式（英語見出し・1/0）と新形式（日本語見出し・「駐車券/駐車券以外」等）の両方に対応&#10;前提条件を満たさない項目（ゲート対応表なし等）は自動でスキップされます" aria-label="席種エリアマスタチェックの切り替え" aria-pressed="false">
                 <span class="rb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line><line x1="12" y1="3" x2="12" y2="21"></line><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="7.5" r="1.2" fill="currentColor"></circle><circle cx="7.5" cy="16.5" r="1.2" fill="currentColor"></circle><circle cx="16.5" cy="16.5" r="1.2" fill="currentColor"></circle></svg></span>
                 <span>席種エリア&#10;マスタチェック</span>
               </button>
@@ -3100,7 +3118,8 @@ label.fl-it { cursor: pointer; }
                 <label><input type="checkbox" data-flag="kanaCheck"> カナ検査</label>
                 <label><input type="checkbox" data-flag="bikoHtmlCheck"> 備考HTML変換</label>
                 <label><input type="checkbox" data-flag="seatColorCheck"> 席種カラー照合</label>
-                <label><input type="checkbox" data-flag="northSouthCheck"> 南北の色分け（もてぎ）</label>
+                <label><input type="checkbox" data-flag="northSouthCheck"> 条件の色分け</label>
+                <button type="button" class="rb-dd-btn" id="btn-cond-rules">条件を編集</button>
               </div>
             </div>
             <div class="rb-btn-wrap">
@@ -3976,9 +3995,77 @@ label.fl-it { cursor: pointer; }
   }
   // もてぎの駐車券の色は「色の決まり」で変えられる。colors = { 番号: 決まり }
   function dirs(colors) { var o = {}; Object.keys(DIR).forEach(function (k) { var g = DIR[k].gate, r = colors && colors[g]; o[k] = { gate: g, color: r ? r.color.toLowerCase() : DIR[k].color }; }); return o; }
-  function rulesFor(colors) { var D = dirs(colors), by = {}; Object.keys(D).forEach(function (k) { by[D[k].gate] = D[k].color; }); return RULES.map(function (x) { var c = by[(x[1].match(/^\d+/) || [""])[0]]; return [x[0], x[1], c || x[2]]; }); }
+  function rulesFor(colors) { var D = dirs(colors), by = {}; Object.keys(D).forEach(function (k) { by[D[k].gate] = D[k].color; }); return RULES.filter(function (x) { return x[0] !== "もてぎの2輪"; }).map(function (x) { var c = by[(x[1].match(/^\d+/) || [""])[0]]; return [x[0], x[1], c || x[2]]; }); }
+  // ---------- 条件の色分け ----------
+  // 決まり { on, name, color, when: [{col, op, val}], then: [{col, val}] }
+  // col は列の見出しか "会場" "備考のゲート" "席種名"。val は「、」で区切ると、どれでも可。then の val が空なら色を塗るだけ
+  var GT = "ゲート用公演種別1", CC = "表示カラーコード";
+  function W(col, val, op) { return { col: col, op: op || "is", val: val }; }
+  function TH(col, val) { return { col: col, val: val || "" }; }
+  function DF(name, color, when, then) { return { on: true, name: name, color: color, when: [W("会場", "もてぎ")].concat(when), then: then }; }
+  function defaultRules(colors) {   // 最初の決まり。色は「色の決まり」の番号ごとの色に合わせる
+    var D = dirs(colors), s = D["南"].color, n = D["北"].color, g = D["北・南"].color;
+    return [
+      DF("2輪・南（6のまま）", s, [W("席種名", "2輪", "has"), W("備考のゲート", "南"), W(GT, "6")], [TH("備考"), TH(GT, "6"), TH(CC, g + "、" + s)]),
+      DF("2輪・北（6のまま）", n, [W("席種名", "2輪", "has"), W("備考のゲート", "北"), W(GT, "6")], [TH("備考"), TH(GT, "6"), TH(CC, g + "、" + n)]),
+      DF("南ゲート", s, [W("備考のゲート", "南")], [TH("備考"), TH(GT, "14"), TH(CC, s)]),
+      DF("北ゲート", n, [W("備考のゲート", "北")], [TH("備考"), TH(GT, "13"), TH(CC, n)]),
+      DF("南北どちらも", g, [W("備考のゲート", "南北")], [TH("備考"), TH(GT, "6"), TH(CC, g)]),
+      DF("番号13（備考に南北なし）", n, [W("備考のゲート", "", "empty"), W(GT, "13")], [TH(GT, "13"), TH(CC, n)]),
+      DF("番号14（備考に南北なし）", s, [W("備考のゲート", "", "empty"), W(GT, "14")], [TH(GT, "14"), TH(CC, s)])
+    ];
+  }
+  function norm(x) { return nk(String(x == null ? "" : x)).replace(/\s+/g, "").toUpperCase(); }
+  function alts(x) { return String(x == null ? "" : x).split(/[、,，|]/).map(function (a) { return a.trim(); }).filter(Boolean); }
+  function cleanRules(list) {   // 保存・入力の中身を確かめる
+    var str = function (x, n) { return String(x == null ? "" : x).replace(/[\t\r\n]+/g, " ").trim().slice(0, n); };
+    return (Array.isArray(list) ? list : []).slice(0, 200).map(function (r) {
+      r = r || {}; var c = str(r.color, 7);
+      return { on: r.on !== false, name: str(r.name, 40), color: /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : "#ffff00",
+        when: (Array.isArray(r.when) ? r.when : []).slice(0, 20).map(function (w) { w = w || {}; return { col: str(w.col, 60), op: /^(is|has|not|empty)$/.test(w.op) ? w.op : "is", val: str(w.val, 200) }; }).filter(function (w) { return w.col; }),
+        then: (Array.isArray(r.then) ? r.then : []).slice(0, 20).map(function (x) { x = x || {}; return { col: str(x.col, 60), val: str(x.val, 200) }; }).filter(function (x) { return x.col; }) };
+    });
+  }
+  function usable(r) { return r.on && r.when.length && r.then.length && r.when.every(function (w) { return w.op === "empty" || alts(w.val).length; }); }
+  // 表の見出しに決まりを当てる形にする（1つの表につき1回）
+  function prepare(headers, rules, colors) {
+    var ix = {}; headers.forEach(function (h, i) { var k = norm(h); if (!(k in ix)) ix[k] = i; });
+    var at = function (n) { var i = ix[norm(n)]; return i === undefined ? -1 : i; };
+    return { at: at, rules: cleanRules(rules || defaultRules(colors)).filter(usable), code: at("席種エリアコード"), grp: at("グループ名"), nm: at("席種エリア表示名"), nm2: at("席種エリア管理名"), park: at("駐車券フラグ"), memo: at("備考"), gate: at(GT) };
+  }
+  function special(P, row, col) {
+    var c = function (i) { return i < 0 || row[i] == null ? "" : String(row[i]).trim(); };
+    if (col === "席種名") return c(P.nm) + " " + c(P.nm2);
+    if (col === "会場") { var code = nk(c(P.code)), grp = nk(c(P.grp)); return /^S/i.test(code) || /^鈴鹿_/.test(grp) ? "鈴鹿" : /^M/i.test(code) || /^もてぎ_/.test(grp) ? "もてぎ" : ""; }
+    if (col === "備考のゲート") {   // 駐車券か、ゲート番号が6・13・14の行だけ見る。備考に無ければ名前の「南駐車」など
+      if (!/^(駐車券|1)$/.test(nk(c(P.park))) && !/^(6|13|14)$/.test(nk(c(P.gate)))) return "";
+      var x = dirOf(c(P.memo)), d = x.d; if (!d && !x.not) { var m = nk(special(P, row, "席種名")).match(/([南北])(?:駐車|ゲート)/); if (m) d = m[1]; }
+      return d === "北・南" ? "南北" : d;
+    }
+    var i = P.at(col); return i < 0 ? null : c(i);
+  }
+  function meets(P, row, w) {
+    var v = special(P, row, w.col); if (v === null) return false; v = norm(v); var a = alts(w.val).map(norm);
+    if (w.op === "empty") return v === "";
+    var has = a.some(function (x) { return v.indexOf(x) >= 0; });
+    return w.op === "has" ? has : w.op === "not" ? !has : a.indexOf(v) >= 0;
+  }
+  // 1行に当てはまる決まりを上から見て、列ごとの色・正しい値・違い。同じ列は上の決まりが先
+  function paint(P, row) {
+    var cols = {}, hit = false, whole = null;
+    P.rules.forEach(function (r, n) {
+      if (!r.when.every(function (w) { return meets(P, row, w); })) return;
+      r.then.forEach(function (x) {
+        if (x.col === "行全体") { if (!whole) whole = { n: n, name: r.name, color: r.color, want: [], bad: false, whole: true }; return; }
+        var i = P.at(x.col); if (i < 0 || cols[i]) return; var want = alts(x.val), v = norm(row[i]);
+        cols[i] = { n: n, name: r.name, color: r.color, want: want, bad: want.length > 0 && !want.some(function (w) { return norm(w) === v; }) }; hit = true;
+      });
+    });
+    if (whole) { for (var k = 0; k < row.length; k++) if (!cols[k]) cols[k] = whole; hit = true; }
+    return hit ? cols : null;
+  }
   function run(t, opt) {
-    opt = opt || {}; var C = colsOf(t.headers), DR = dirs(opt.colors), out = [], seen = 0, target = 0, okN = 0, inv = 0, spell = {};
+    opt = opt || {}; var C = colsOf(t.headers), DR = dirs(opt.colors), out = [], seen = 0, target = 0, okN = 0, inv = 0, spell = {}, P = prepare(t.headers, opt.rules, opt.colors), passed = {};
     t.rows.forEach(function (r) { var c = cell(r, C.color), l = c.toLowerCase(); if (c) { var o = spell[l] || (spell[l] = {}); o[c] = (o[c] || 0) + 1; } });
     var sp = function (l) { var o = spell[l]; return o ? Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0] : l; };   // その表で多い書き方（大文字・小文字）に合わせる
     t.rows.forEach(function (r, ri) {
@@ -3989,14 +4076,29 @@ label.fl-it { cursor: pointer; }
       var ven = /^S/i.test(code) || /^鈴鹿_/.test(grp) ? "鈴鹿" : /^M/i.test(code) || /^もてぎ_/.test(grp) ? "もてぎ" : "";
       var fs = [], hit = false, src = "", put = function (c0, val, why) { fs.push({ c: c0, val: val, why: why || "" }); };
       var dir = "", D = null;
+      // 条件の色分けで番号か色が決まる行は、そのとおりに照らす（いつもの決まりより先）
+      var cols = paint(P, r), ruled = false;
       if (ven === "もてぎ" && (park || /^(6|13|14)$/.test(g))) {
         var x = dirOf(cell(r, C.memo)); dir = x.d; if (dir) src = "備考は" + (dir === "北・南" ? "北・南どちらでも" : dir + "ゲート");
         else if (!x.not) { var m = nm.match(/([南北])(?:駐車|ゲート)/); if (m) { dir = m[1]; src = "名前に「" + dir + "」"; } }
         D = DR[dir];
       }
-      if (D) {
-        // もてぎの2輪駐車券は、備考が片方のゲートでも種別6（場内）のままでよい。色は6の灰色か、向きの色
-        if (g === "6" && dir !== "北・南" && /2輪/.test(nm)) D = { gate: "6", color: cl === D.color ? D.color : DR["北・南"].color };
+      if (cols) Object.keys(cols).sort(function (a, b) { return (+a === C.color) - (+b === C.color); }).forEach(function (k) {
+        var i = +k, x = cols[k]; if (!x.want.length) return; hit = true; if (i === C.gate || i === C.color) ruled = true;
+        if (!x.bad) { passed[ri + ":" + i] = 1; return; }
+        var v = i === C.color ? sp(x.want[0].toLowerCase()) : x.want[0], why = "", op = dir === "南" ? DR["北"] : dir === "北" ? DR["南"] : null;
+        if (D && (i === C.gate || i === C.color)) {   // 向きの決まりと同じ値なら、今までの注意書き
+          if (op && g === op.gate && cl === op.color) why = "備考の方が違うかも";
+          else if (i === C.gate && v === D.gate) why = g === "" || (op && g === op.gate) ? "" : g === "6" ? "6（場内）のままかも" : "ほかの同じ向きは" + D.gate;
+          else if (i === C.color && v.toLowerCase() === D.color) why = op && cl === op.color ? "" : (D.gate === "6" ? "ほかの種別6は" : "ほかの同じ向きは") + (CNAME[D.color] || D.color);
+        }
+        else if (!D && i === C.color && ven === "もてぎ" && /^1[34]$/.test(g) && v.toLowerCase() === DR[g === "13" ? "北" : "南"].color) why = cl === DR[g === "13" ? "南" : "北"].color ? "" : "ほかの " + g + " は" + (CNAME[v.toLowerCase()] || v.toLowerCase());
+        put(i, v, why);
+      });
+      if (ruled && !src) src = "条件で判定";
+      if (ruled) {
+        // いつもの決まりは使わない
+      } else if (D) {
         hit = true; var op = dir === "南" ? DR["北"] : dir === "北" ? DR["南"] : null, rev = op && g === op.gate && cl === op.color, wr = rev ? "備考の方が違うかも" : "";
         if (g !== D.gate) put(C.gate, D.gate, wr || (g === "" || (op && g === op.gate) ? "" : g === "6" ? "6（場内）のままかも" : "ほかの同じ向きは" + D.gate));
         if (cl !== D.color) put(C.color, sp(D.color), wr || (op && cl === op.color ? "" : (D.gate === "6" ? "ほかの種別6は" : "ほかの同じ向きは") + (CNAME[D.color] || D.color)));
@@ -4015,31 +4117,9 @@ label.fl-it { cursor: pointer; }
       if (!fs.length) { if (hit) okN++; return; }
       out.push({ ri: ri, grp: cell(r, C.grp) || "（グループなし）", nm: cell(r, C.nm) || code, code: code, src: src, gate: g, fields: fs });
     });
-    return { C: C, items: out, seen: seen, target: target, ok: okN, inv: inv };
+    return { C: C, items: out, seen: seen, target: target, ok: okN, inv: inv, passed: passed };
   }
-  // 表の色分け（もてぎの南・北の行だけ）: 備考・ゲート用公演種別１・表示カラーコードがそろっているか。対象外の行は null
-  // v = { code, nm, grp, park, color, memo, gate }（1行分）
-  function northSouth(v, colors) {
-    var s = function (x) { return String(x == null ? "" : x).trim(); }, code = nk(s(v.code)), grp = nk(s(v.grp)), g = nk(s(v.gate)), cl = s(v.color).toLowerCase(), park = /^(駐車券|1)$/.test(nk(s(v.park)));
-    if (/^S/i.test(code) || /^鈴鹿_/.test(grp) || !(/^M/i.test(code) || /^もてぎ_/.test(grp))) return null;
-    var x = dirOf(s(v.memo)), memo = park || /^(6|13|14)$/.test(g) ? x.d : "", dir = memo, from = "備考";
-    if (!dir && !x.not && (park || /^(6|13|14)$/.test(g))) { var m = nk(s(v.nm)).match(/([南北])(?:駐車|ゲート)/); if (m) { dir = m[1]; from = "名前"; } }
-    if (dir !== "南" && dir !== "北" && g !== "13" && g !== "14") return null;
-    var t = { headers: ["席種エリアコード", "席種エリア管理名", "グループ名", "駐車券フラグ", "表示カラーコード", "備考", "ゲート用公演種別1"], rows: [[s(v.code), s(v.nm), s(v.grp), s(v.park), s(v.color), s(v.memo), s(v.gate)]] };
-    var it = run(t, { inv: true, colors: colors }).items[0], C = t.headers, D = dirs(colors), f = {};
-    if (it) it.fields.forEach(function (y) { f[C[y.c]] = y.val; });
-    var two = g === "6" && dir !== "北・南" && /2輪/.test(nk(s(v.nm))), op = dir === "南" ? "北" : dir === "北" ? "南" : "";
-    var r = { dir: memo === "南" || memo === "北" ? memo : "", memoColor: memo === "南" || memo === "北" ? D[memo].color : "", gateColor: g === "13" ? D["北"].color : g === "14" ? D["南"].color : g === "6" ? D["北・南"].color : "", memoNote: "", gateNote: "", colorNote: "", ok: "" };
-    var gf = f["ゲート用公演種別1"], cf = f["表示カラーコード"];
-    if (op && g === D[op].gate && cl === D[op].color) r.memoNote = from + "は" + dir + "・番号と色は" + op;
-    else {
-      if (gf !== undefined && gf !== g) r.gateNote = dir ? from + "は" + dir : "番号を確認";
-      if (cf !== undefined && cf.toLowerCase() !== cl) r.colorNote = "色は" + cf.toLowerCase();
-    }
-    if (!r.memoNote && !r.gateNote && !r.colorNote) r.ok = two ? "2輪は6で可" : dir ? "一致" : "番号と色が一致";
-    return r;
-  }
-  root.GateCheck = { GATE: GATE, RULES: RULES, rulesFor: rulesFor, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run, northSouth: northSouth };
+  root.GateCheck = { GATE: GATE, RULES: RULES, rulesFor: rulesFor, colsOf: colsOf, canCheck: canCheck, dirOf: dirOf, run: run, defaultRules: defaultRules, cleanRules: cleanRules, prepare: prepare, paint: paint };
 })(typeof window !== "undefined" ? window : globalThis);
 /* 操作見本用のダミーデータ（実在の公演・価格ではありません） */
 window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会場座席コード\t券種コード\t券種名\t販売価格区分\t会員ランク区分\t会員ランク名\t販売経路区分\t前売価格\t当日価格\t販売開始日時\t販売終了日時\tアップグレード該当フラグ\tアップグレード元席種エリアコード\tアップグレード元席種エリア名\tアップグレード元会場座席コード\tアップグレード元券種コード\tアップグレード元券種名\nS001\tS指定席\tRESV01\tK01\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK02\t子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5000\t5300\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK03\t幼児\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t4200\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t5300\t5600\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t13000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t\t\t\t\t\t\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nX005\tX席\tRESV05\tK10\t大人\t会員\t会員ランクA\t会員ランクA\t店頭\t25000\t25000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t19000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nP007\tPERIOD元\tRESV07\tK12\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t8000\t8500\t2026/06/01 11:00\t2026/07/05 21:00\t\t\t\t\t\t\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t10000\t10500\t2026/06/01 11:00\t2026/07/10 21:00\t\t\t\t\t\t\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t30000\t31000\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t3000\t3200\t2026/06/01 11:00\t2026/07/05 19:00\t\t\t\t\t\t\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK02\t子供\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK03\t幼児\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t999999\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nV004\tVC-2\tRESV04\tK09\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t6000\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tF003\t自由席(3日通し前売)\tRESV03\tK08\t大人\nS001\tS指定席\tRESV01\tK07\t3歳以上共通\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t999999\t2026/06/01 11:00\t2026/07/01 23:59\t該当\tS001\tS指定席\tRESV01\tK07\t3歳以上共通\nA002\tAエリア席\tRESV02\tK05\tS指定席_子供\t会員\t会員ランクA\t会員ランクA\t自社WEB\t300\t300\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nE010\t自由エリア\tRESV10\tK15\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t500\t500\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tE010\t自由エリア\tRESV10\tK15\t大人\nY006\tY席\tRESV06\tK11\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tX005\tX席\tRESV05\tK10\t大人\nP008\tPERIOD先\tRESV08\tK13\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t2000\t2000\t2026/06/01 11:00\t2026/07/10 21:00\t該当\tP007\tPERIOD元\tRESV07\tK12\t大人\nZ009\tZ席\tRESV09\tK14\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t22000\t23000\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tS001\tS指定席\tRESV01\tK01\t大人\nA002\tAエリア席\tRESV02\tK04\t大人\t会員\t会員ランクA\t会員ランクA\t自社WEB\t0\t0\t2026/06/01 11:00\t2026/07/05 19:00\t該当\tV004\tVC-2\tRESV04\tK09\t大人", "master": "追加更新\t席種エリアコード\t席種エリア管理名\t席種エリア表示名\t表示略称\tグループ名\t指定席自由席区分\t席種在庫管理種別\t入場可能フラグ\tボックス席フラグ\t席数\t駐車券フラグ\t車両番号登録フラグ\t駐車券連携フラグ\t単日入場フラグ\t位置種別\t表示カラーコード\t備考\t席種グループ名1\t席種グループ名２\tゲート用公演種別１\t特典フラグ\t席種連番\t外部在庫状況表示対象フラグ\t外部在庫状況表示並び順\t入場ゲートエリア\tフロント決済画面表示フラグ\tPPVフラグ\tPPV視聴URL\tPPVフロント表示内容\t有効無効フラグ\n\tS001\tS指定席\tS指定席\tS席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#2a78d6\t※見本の備考です\tS席\tS席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tA002\tAエリア席\tAエリア席\tA席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#1baf7a\t\tA席\tA席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tF003\t自由席(3日通し前売)\t自由席(3日通し前売)\t自由席\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#d8d7d0\t※見本：3日間有効\t自由席\t自由席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tV004\tVC-2\tVC-2\tVC-2\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#4a3aa7\t\tVC-2\tVC-2\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tX005\tX席\tX席\tX席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eda100\t\tX席\tX席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tY006\tY席\tY席\tY席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e87ba4\t\tY席\tY席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP007\tPERIOD元\tPERIOD元\tP元\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#eb6834\t\tP元\tP元\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tP008\tPERIOD先\tPERIOD先\tP先\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#e34948\t\tP先\tP先\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tZ009\tZ席\tZ席\tZ席\t鈴鹿_見本\t指定席\t座席在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#008300\t\tZ席\tZ席\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効\n\tE010\t自由エリア\t自由エリア\t自由\t鈴鹿_見本\t自由席\t数在庫\t入場可能\tボックス席以外\t1\t駐車券以外\t対象外\t対象外\t対象外\t未設定\t#8a8a8a\t\t自由\t自由\t\t対象外\t\t対象外\t\t\t非表示\t対象外\t\t\t有効"};
@@ -4210,6 +4290,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
       else if (a === "undo") { if (!t) return; if (T() !== t) switchTab(S.tabs.indexOf(t)); if (t.undo[t.undo.length - 1] === p.lastOp) undo(false); else toast("あとから直した分があります。↶で順に戻してください"); }
       else if (a === "redo") K.retryParts(p);
       else if (a === "colors") openColors();
+      else if (a === "conds") openConds();
       else if (a === "regate" || a === "inv") { if (a === "inv") p.inv = !p.inv; if (!t) toast("表のタブは閉じています"); else gateAgain(p, t); }
     });
     el.addEventListener("change", function (e) {
@@ -4284,7 +4365,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
   // もてぎの駐車券の色は番号で決まる。備考から番号そのものを直す行は、ゲートの案の方を使う（古い番号の色にしない）
   function gateFirst(t, g, C, y) { return y.set === "mp" && !!g && g.fields.some(function (f) { return f.c === C.gate && f.val && f.val !== cell(t.rows[g.ri], f.c); }); }
   function gateProp(t, inv) {
-    var r = window.GateCheck.run(t, { inv: inv, colors: mpColors() }), G = new Map(), k = 0, sc = colorRun(t, { inv: inv }), by = {}; r.color = sc;
+    var r = window.GateCheck.run(t, { inv: inv, colors: mpColors(), rules: condRules() }), G = new Map(), k = 0, sc = colorRun(t, { inv: inv }), by = {}; r.color = sc;
     if (sc) {   // 席種カラーの表に決まりがある行は、そちらの色を使う
       r.items.forEach(function (x) { by[x.ri] = x; });
       sc.items.forEach(function (y) { if (y.kind !== "ng") return; var x = by[y.ri], C = r.C; if (gateFirst(t, x, C, y)) return; if (!x) { var row = t.rows[y.ri]; x = by[y.ri] = { ri: y.ri, grp: cell(row, C.grp) || "（グループなし）", nm: cell(row, C.nm) || cell(row, C.code), code: cell(row, C.code), src: "", fields: [] }; r.items.push(x); } x.fields = x.fields.filter(function (f) { return f.c !== C.color; }); x.fields.push({ c: C.color, val: y.want, why: "" }); x.src = [x.src, y.why].filter(Boolean).join("・"); });
@@ -4300,8 +4381,8 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
   function gateHead(p, t) {
     var r = p.gate, a = r.seen.toLocaleString() + "行を見て、決まりに当てはまる " + r.target.toLocaleString() + "行を照らしました", sc = r.color;
     if (sc) a += "<br>席種カラー: ✓ " + sc.ok.toLocaleString() + " ・ ✕ " + sc.ng.toLocaleString() + " ・ 未反映 " + sc.un.toLocaleString() + (sc.old ? " ・ 前の年の公演 " + sc.old.toLocaleString() + "行は見ていません" : "");
-    return '<p class="small muted pr-notes">' + a + "</p>" + (t ? '<div class="pr-gt"><button type="button" data-pr="regate">↻ もう一度</button><button type="button" data-pr="colors">色の決まり</button>' + (r.inv || p.inv ? '<button type="button" data-pr="inv" aria-pressed="' + !!p.inv + '">' + (p.inv ? "無効の行をはずす" : "無効の行も見る（" + r.inv.toLocaleString() + "）") + "</button>" : "") + "</div>" : "") +
-      '<details class="fold"><summary>ゲートの決まり</summary><table class="pr-rule">' + window.GateCheck.rulesFor(mpColors()).map(function (x) { return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + sw(x[2]) + esc(x[2]) + "</td></tr>"; }).join("") + '</table><p class="small muted">会場と違う番号・原紙に無い番号・駐車券の空欄・色の形も見ます</p></details>';
+    return '<p class="small muted pr-notes">' + a + "</p>" + (t ? '<div class="pr-gt"><button type="button" data-pr="regate">↻ もう一度</button><button type="button" data-pr="colors">色の決まり</button><button type="button" data-pr="conds">条件の色分け</button>' + (r.inv || p.inv ? '<button type="button" data-pr="inv" aria-pressed="' + !!p.inv + '">' + (p.inv ? "無効の行をはずす" : "無効の行も見る（" + r.inv.toLocaleString() + "）") + "</button>" : "") + "</div>" : "") +
+      '<details class="fold"><summary>ゲートの決まり</summary><table class="pr-rule">' + window.GateCheck.rulesFor(mpColors()).map(function (x) { return "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td><td>" + sw(x[2]) + esc(x[2]) + "</td></tr>"; }).join("") + '</table><p class="small muted">「条件の色分け」に合う行は、そちらが先です。会場と違う番号・原紙に無い番号・駐車券の空欄・色の形も見ます</p></details>';
   }
   function gateAgain(p, t) { var inv = p.inv; if (p.page) return showGate(t, inv); K.dropGate(t); K.addProp(gateProp(t, inv)); }
   function openGate() {
@@ -4664,7 +4745,27 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     if (S.rules) return S.rules; var d = null; try { d = JSON.parse(pref("colors") || "null"); } catch (e) { d = null; }
     return (S.rules = window.SeatColor.clean(d));
   }
-  function colorRun(t, opt) { return window.SeatColor.canCheck(t.headers) ? window.SeatColor.run(t.headers, t.rows, colorRules(), opt) : null; }
+  function condRules() {
+    if (S.cond) return S.cond; var d = null; try { d = JSON.parse(pref("condRules") || "null"); } catch (e) { d = null; }
+    if (Array.isArray(d)) return (S.cond = window.GateCheck.cleanRules(d));
+    return window.GateCheck.defaultRules(mpColors());
+  }
+  function colorRun(t, opt) {
+    if (!window.SeatColor.canCheck(t.headers)) return null;
+    var res = window.SeatColor.run(t.headers, t.rows, colorRules(), opt);
+    // 条件の色分けで正しい色は ✗ にしない。違うときも、条件に無い色は直し先にしない
+    if (res.items.some(function (x) { return x.kind === "ng"; })) {
+      var P = window.GateCheck.prepare(t.headers, condRules()), col = res.C.color, gate = window.GateCheck.canCheck(t), up = function (v) { return String(v).toUpperCase(); };
+      res.items = res.items.filter(function (x) {
+        var c = x.kind === "ng" && window.GateCheck.paint(P, t.rows[x.ri]); c = c && c[col];
+        if (!c || !c.want.length) return true;
+        if (!c.bad) { res.ng--; res.ok++; return false; }
+        if (!gate || c.want.map(up).indexOf(up(x.want)) >= 0) return true;
+        res.ng--; return false;
+      });
+    }
+    return res;
+  }
   function syncMaster(p) { var u = S.sync, m = u && u.pId === p.id && tabById(u.mId); if (m) return m; var ms = S.tabs.filter(function (x) { return x !== p && x.kind === "master"; }); return ms[0] || null; }
   function makeMarks(t) {
     var o = { at: new Map(), row: {}, list: [], n: { ng: 0, na: 0, un: 0 }, color: null }, W = { ng: 3, na: 2, un: 1 };
@@ -4675,7 +4776,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
       if (lv !== "un" && (!o.row[ri] || lv === "ng")) o.row[ri] = lv;
     };
     var cr = colorRun(t); o.color = cr;
-    var g = window.GateCheck.canCheck(t) ? window.GateCheck.run(t, { colors: mpColors() }) : null, gBy = {}, known = {}; if (g) g.items.forEach(function (x) { gBy[x.ri] = x; });
+    var g = window.GateCheck.canCheck(t) ? window.GateCheck.run(t, { colors: mpColors(), rules: condRules() }) : null, gBy = {}, known = {}; if (g) g.items.forEach(function (x) { gBy[x.ri] = x; });
     if (cr) cr.items.forEach(function (x) { if (x.kind !== "ng" || (g && gateFirst(t, gBy[x.ri], g.C, x))) return; known[x.ri] = 1; put(x.ri, cr.C.color, "ng", "色", x.why, { fix: x.want, rule: x.rule.id }); });
     if (g) {
       g.items.forEach(function (x) { x.fields.forEach(function (f) { var old = cell(t.rows[x.ri], f.c), isC = f.c === g.C.color; if (isC && known[x.ri]) return; var fix = f.val !== old ? f.val : null; put(x.ri, f.c, f.why ? "na" : "ng", isC ? "色" : "ゲート", [x.src, fix != null ? (isC ? "" : "種別 ") + (old || "空欄") + " → " + fix : "", f.why].filter(Boolean).join("・"), { fix: fix }); }); }); }
@@ -4721,6 +4822,93 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     S.tabs.forEach(function (t) { t.mkOld = true; }); queueMarks(0); if ($("crOut")) renderColors(); if ($("ckOut")) renderChecks();
     toast(ok ? msg : msg + "\nこの画面では残せません。「書き出す」でファイルに残してください", ok ? 0 : 7000);
   }
+  // ---- 条件の色分け（もし〜なら、この色） ----
+  var CD_VIRT = ["会場", "備考のゲート", "席種名"], CD_OPS = [["is", "が"], ["has", "に含む"], ["not", "に含まない"], ["empty", "が空"]], CD_FIX = { "会場": [["もてぎ", "もてぎ"], ["鈴鹿", "鈴鹿"]], "備考のゲート": [["南", "南"], ["北", "北"], ["南北", "南北どちらも"], ["南、北、南北", "どれかある"]] };
+  var CDE = null;
+  function cdCopy() { return JSON.parse(JSON.stringify(condRules())); }
+  function cdSave(list, msg) {   // list が null なら最初の決まりに戻す
+    var ok = true;
+    if (list) { S.cond = window.GateCheck.cleanRules(list); var j = JSON.stringify(S.cond); pref("condRules", j); ok = pref("condRules") === j; }
+    else { S.cond = null; try { localStorage.removeItem("tsvEditor.condRules"); } catch (e) { ok = false; } }
+    S.tabs.forEach(function (t) { t.mkOld = true; }); queueMarks(0); if (T()) renderBody(); if ($("cdOut")) renderConds(); if ($("ckOut")) renderChecks();
+    if (!ok) toast("この画面では残せません。閉じると元に戻ります", 5000); else if (msg) toast(msg);
+  }
+  function cdName(col) { return /^ゲート用公演種別[1１]$/.test(col) ? "番号" : col === "表示カラーコード" ? "色" : shortH(col); }
+  function cdCond(w) { var v = (CD_FIX[w.col] || []).filter(function (x) { return x[0] === w.val; }).map(function (x) { return x[1]; })[0] || w.val; return w.op === "empty" ? cdName(w.col) + " が空" : cdName(w.col) + (w.op === "is" ? "＝" : "に ") + v + (w.op === "has" ? " を含む" : w.op === "not" ? " を含まない" : ""); }
+  function renderConds() {
+    var out = $("cdOut"); if (!out) return; var L = condRules();
+    out.innerHTML = L.map(function (r, i) {
+      return '<div class="card cd' + (r.on ? "" : " off") + '"><div class="cd-h"><label class="cd-on" title="使う"><input type="checkbox" data-cdon="' + i + '"' + (r.on ? " checked" : "") + ' aria-label="' + esc(r.name || "決まり") + 'を使う"></label><button type="button" class="cd-b" data-sact="cd-edit" data-i="' + i + '"><i class="sw big" style="background:' + r.color + '"></i><b>' + esc(r.name || "（名前なし）") + '</b></button>' +
+        (i ? '<button type="button" class="ghost" data-sact="cd-up" data-i="' + i + '" aria-label="上へ" title="上へ">↑</button>' : "") + '</div><button type="button" class="cd-s" data-sact="cd-edit" data-i="' + i + '"><span class="cd-k">もし</span>' + r.when.map(function (w) { return '<span class="cd-t">' + esc(cdCond(w)) + "</span>"; }).join("") +
+        '<span class="cd-k">塗る</span>' + r.then.map(function (x) { return '<span class="cd-t th" style="border-color:' + r.color + '">' + esc(cdName(x.col) + (x.val ? "＝" + x.val : "")) + "</span>"; }).join("") + "</button></div>";
+    }).join("") + '<div class="row"><button type="button" class="primary" data-sact="cd-new">＋ 足す</button><button type="button" class="ghost" data-sact="cd-reset">最初に戻す</button></div>';
+    out.querySelectorAll("[data-cdon]").forEach(function (el) { el.addEventListener("change", function () { var L2 = cdCopy(); L2[+el.getAttribute("data-cdon")].on = el.checked; cdSave(L2); }); });
+  }
+  function openConds() {
+    openSheet("条件の色分け", '<div id="cdOut"></div>', { page: true, help: "条件がすべて合う行を塗ります。正しい値を入れた列は、違うと✗が出ます（「、」で区切るとどれでも可）。同じ列は上の決まりが先です。表には「席種エリアマスタチェック」の▾→「条件の色分け」で出ます。" });
+    renderConds();
+  }
+  function cdTable() { var t = T(); return t && t.headers.indexOf("席種エリアコード") >= 0 ? t : gateTab() || t; }
+  function cdColSel(v, virt, attr) {
+    var t = cdTable(), list = (virt ? CD_VIRT : ["行全体"]).concat(t ? t.headers.map(function (h) { return String(h).trim(); }) : ["備考", "ゲート用公演種別1", "表示カラーコード", "グループ名", "駐車券フラグ"]);
+    var same = function (h) { return h.normalize("NFKC") === v.normalize("NFKC"); };
+    if (v && !list.some(same)) list.push(v);
+    return "<select " + attr + ' aria-label="列"><option value="">列を選ぶ</option>' + list.map(function (h) { return h ? '<option value="' + esc(h) + '"' + (v && same(h) ? " selected" : "") + ">" + esc(h) + "</option>" : ""; }).join("") + "</select>";
+  }
+  function cdValues(col) {   // いま開いている表にある値（入力の候補）
+    var t = cdTable(), c = t ? t.headers.map(function (h) { return String(h).trim().normalize("NFKC"); }).indexOf(col.normalize("NFKC")) : -1, seen = {}, o = [];
+    if (c < 0) return o; for (var i = 0; i < t.rows.length && o.length < 40; i++) { var v = String(t.rows[i][c] == null ? "" : t.rows[i][c]).trim(); if (v && v.length <= 30 && !seen["$" + v]) { seen["$" + v] = 1; o.push(v); } } return o;
+  }
+  function renderCondEdit() {
+    var box = $("cdEd"); if (!box) return; var r = CDE.r;
+    box.innerHTML = '<p class="cd-k">もし（すべて合う）</p>' + r.when.map(function (w, i) {
+      var fix = CD_FIX[w.col], ops = fix ? [CD_OPS[0], CD_OPS[3]] : CD_OPS;
+      return '<div class="cd-r">' + cdColSel(w.col, true, 'data-wc="' + i + '"') + '<select data-wo="' + i + '" aria-label="条件">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === w.op ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+        (w.op === "empty" ? "" : fix ? '<select data-wv="' + i + '" aria-label="値"><option value="">選ぶ</option>' + fix.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === w.val ? " selected" : "") + ">" + v[1] + "</option>"; }).join("") + "</select>" : '<input type="text" data-wv="' + i + '" value="' + esc(w.val) + '" list="cdL' + i + '" placeholder="値" aria-label="値" autocomplete="off"><datalist id="cdL' + i + '">' + cdValues(w.col).map(function (v) { return '<option value="' + esc(v) + '">'; }).join("") + "</datalist>") +
+        '<button type="button" class="ghost" data-sact="cd-wx" data-i="' + i + '" aria-label="この条件を消す">✕</button></div>';
+    }).join("") + '<button type="button" data-sact="cd-wadd">＋ 条件</button><p class="cd-k">塗る列</p>' + r.then.map(function (x, i) {
+      return '<div class="cd-r">' + cdColSel(x.col, false, 'data-tc="' + i + '"') + (x.col === "行全体" ? "" : '<input type="text" data-tv="' + i + '" value="' + esc(x.val) + '" placeholder="正しい値（空でもよい）" aria-label="正しい値" autocomplete="off">') + '<button type="button" class="ghost" data-sact="cd-tx" data-i="' + i + '" aria-label="この列を消す">✕</button></div>';
+    }).join("") + '<button type="button" data-sact="cd-tadd">＋ 列</button>';
+    box.querySelectorAll("select,input").forEach(function (el) {
+      el.addEventListener("change", function () {
+        var a = el.attributes, k = a["data-wc"] ? "wc" : a["data-wo"] ? "wo" : a["data-wv"] ? "wv" : a["data-tc"] ? "tc" : "tv", i = +el.getAttribute("data-" + k);
+        if (k === "wc") { r.when[i].col = el.value; r.when[i].val = ""; if (CD_FIX[el.value] && r.when[i].op !== "empty") r.when[i].op = "is"; renderCondEdit(); }
+        else if (k === "wo") { r.when[i].op = el.value; renderCondEdit(); }
+        else if (k === "wv") r.when[i].val = el.value;
+        else if (k === "tc") { r.then[i].col = el.value; if (el.value === "行全体") r.then[i].val = ""; renderCondEdit(); }
+        else r.then[i].val = el.value;
+      });
+    });
+  }
+  function openCondEdit(i) {
+    var r = i < 0 ? { on: true, name: "", color: "#ffff00", when: [{ col: "", op: "is", val: "" }], then: [{ col: "行全体", val: "" }] } : cdCopy()[i];
+    CDE = { i: i, r: r };
+    openSheet(i < 0 ? "条件を足す" : "条件を直す", '<label class="field"><span>名前</span><input id="cdN" type="text" value="' + esc(r.name) + '" placeholder="例 西ゲート" maxlength="40" autocomplete="off"></label><div class="cd-c"><label class="field"><span>色</span><input id="cdC" type="text" value="' + esc(r.color) + '" maxlength="7" autocomplete="off" spellcheck="false"></label><input id="cdP" type="color" value="' + r.color + '" aria-label="色を選ぶ"></div><div id="cdEd"></div><div class="cf-foot">' +
+      (i < 0 ? "" : '<button type="button" class="ghost" data-sact="cd-del">消す</button>') + '<button type="button" data-sact="cd-x">やめる</button><button type="button" class="primary" data-sact="cd-ok">決定</button></div>');
+    $("cdP").addEventListener("input", function () { $("cdC").value = this.value; });
+    $("cdC").addEventListener("change", function () { var v = this.value.normalize("NFKC").trim(); if (/^[0-9a-f]{6}$/i.test(v)) v = "#" + v; this.value = v; if (/^#[0-9a-f]{6}$/i.test(v)) $("cdP").value = v.toLowerCase(); });
+    renderCondEdit();
+  }
+  sheetHandlers["cd-edit"] = function (b) { openCondEdit(+b.getAttribute("data-i")); };
+  sheetHandlers["cd-new"] = function () { openCondEdit(-1); };
+  sheetHandlers["cd-up"] = function (b) { var L = cdCopy(), i = +b.getAttribute("data-i"), x = L.splice(i, 1)[0]; L.splice(i - 1, 0, x); cdSave(L); };
+  sheetHandlers["cd-reset"] = function () { openSheet("最初に戻す", '<p class="lead">足した・直した条件を消して、最初の決まりに戻します。</p><div class="row"><button type="button" class="primary" data-sact="cd-reset2">戻す</button><button type="button" data-sact="cd-x">やめる</button></div>'); };
+  sheetHandlers["cd-reset2"] = function () { closeSheet(); cdSave(null, "最初の決まりに戻しました"); };
+  sheetHandlers["cd-x"] = function () { CDE = null; closeSheet(); };
+  sheetHandlers["cd-wadd"] = function () { CDE.r.when.push({ col: "", op: "is", val: "" }); renderCondEdit(); };
+  sheetHandlers["cd-tadd"] = function () { CDE.r.then.push({ col: "", val: "" }); renderCondEdit(); };
+  sheetHandlers["cd-wx"] = function (b) { CDE.r.when.splice(+b.getAttribute("data-i"), 1); renderCondEdit(); };
+  sheetHandlers["cd-tx"] = function (b) { CDE.r.then.splice(+b.getAttribute("data-i"), 1); renderCondEdit(); };
+  sheetHandlers["cd-del"] = function () { var L = cdCopy(); L.splice(CDE.i, 1); CDE = null; closeSheet(); cdSave(L, "消しました"); };
+  sheetHandlers["cd-ok"] = function () {
+    if (!CDE) return; var r = CDE.r, c = $("cdC").value.trim();
+    if (!/^#[0-9a-f]{6}$/i.test(c)) { toast("色は #FF6600 の形で入れてください"); return; }
+    r.name = $("cdN").value.trim(); r.color = c.toLowerCase();
+    r.when = r.when.filter(function (w) { return w.col; }); r.then = r.then.filter(function (x) { return x.col; });
+    if (!r.when.length || r.when.some(function (w) { return w.op !== "empty" && !w.val.trim(); })) { toast("条件の列と値を入れてください"); renderCondEdit(); return; }
+    if (!r.then.length) { toast("塗る列を選んでください"); renderCondEdit(); return; }
+    var L = cdCopy(); if (CDE.i < 0) L.unshift(r); else L[CDE.i] = r; CDE = null; closeSheet(); cdSave(L);
+  };
   function ruleFrom(x) { return window.SeatColor.seed(x); }
   function openColors() {
     if (!S.cr) { var t = T(), r = t && colorRun(t), n = {}; if (r) r.items.forEach(function (x) { n[x.set] = (n[x.set] || 0) + 1; }); S.cr = { set: window.SeatColor.SETS.map(function (s) { return s.id; }).sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); })[0], q: "" }; if (!r) S.cr.set = "m"; }
@@ -5101,7 +5289,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     openSheet("機能", APPS.map(function (g) { var L = g[1].filter(ok); return L.length ? '<h3 class="apps-h">' + g[0] + '</h3><div class="apps">' + L.map(app).join("") + "</div>" : ""; }).join("") + '<div class="apps apps-etc">' + etc.map(app).join("") + "</div>");
   }
   function act(a, el) {   // この中の機能なら開いて true
-    var f = { make: window.RyokinUI && function () { closeSheet(); window.RyokinUI.open(); }, apps: openApps, ug: openUgSheet, vcheck: openValueCheck, sync: openSyncSheet, "pm-check": openPmCheck, flag: openFlag, gate: openGate, colors: openColors, master: function () { openTableCheck("master"); }, sej: function () { openTableCheck("sej"); }, ikkatsu: function () { openTableCheck("ikkatsu"); }, checks: function () { openChecks(el && el.getAttribute("data-v")); }, fill: window.RyokinFill && function () { closeSheet(); window.RyokinFill.open(); } }[a];
+    var f = { make: window.RyokinUI && function () { closeSheet(); window.RyokinUI.open(); }, apps: openApps, ug: openUgSheet, vcheck: openValueCheck, sync: openSyncSheet, "pm-check": openPmCheck, flag: openFlag, gate: openGate, colors: openColors, conds: openConds, master: function () { openTableCheck("master"); }, sej: function () { openTableCheck("sej"); }, ikkatsu: function () { openTableCheck("ikkatsu"); }, checks: function () { openChecks(el && el.getAttribute("data-v")); }, fill: window.RyokinFill && function () { closeSheet(); window.RyokinFill.open(); } }[a];
     if (!f) return false; lastAct = a; f(); return true;
   }
   // 画面を開いたまま表のタブを閉じた時: 使っていた表ならチェックの画面も閉じ、使っていない表なら選べなくするだけ
@@ -5114,7 +5302,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
     if (used) { closeSheet(); if (T()) toast("表を閉じたので、チェックの画面も閉じました"); }
   }
   function gateTabOk(id) { return !S.props.some(function (p) { return p.gate && p.page && p.tabId === id; }); }
-    return { tabClosed: tabClosed, openApps: openApps, routeMap: routeMap, SHOW: ODD_SHOW, fillAdd: fillAdd, esc: esc, act: act, kindOf: kindOf, KIND_LABEL: KIND_LABEL, HELP: HELP, PM_HEADERS: PM_HEADERS, renderProp: renderProp, propTab: propTab, done: done, refreshProps: refreshProps, itemUnits: itemUnits, setField: setField, unsureOf: unsureOf, shown: shown, shortH: shortH, valOk: valOk, cleanVal: cleanVal, isNumCol: isNumCol, isDtCol: isDtCol, sw: sw, rowIx: rowIx, setUnits: setUnits, unitsOf: unitsOf, gateTab: gateTab, gateProp: gateProp, colorRules: colorRules, colorRun: colorRun, makeMarks: makeMarks, freshMarks: freshMarks, renderChecks: renderChecks, openRule: openRule, ruleFrom: ruleFrom, MK_IC: MK_IC, MK_NM: MK_NM, isMasterCand: isMasterCand, syncCompare: syncCompare, vcRun: vcRun, masterRun: masterRun, sejRun: sejRun, ikRun: ikRun, bookSheet: bookSheet, cell: cell, colIdx: colIdx, normNum: normNum, normDt: normDt, serialToDt: serialToDt, H: H, colIx: colIx, applyProp: applyProp, findItem: findItem };
+    return { tabClosed: tabClosed, openApps: openApps, routeMap: routeMap, SHOW: ODD_SHOW, fillAdd: fillAdd, esc: esc, act: act, kindOf: kindOf, KIND_LABEL: KIND_LABEL, HELP: HELP, PM_HEADERS: PM_HEADERS, renderProp: renderProp, propTab: propTab, done: done, refreshProps: refreshProps, itemUnits: itemUnits, setField: setField, unsureOf: unsureOf, shown: shown, shortH: shortH, valOk: valOk, cleanVal: cleanVal, isNumCol: isNumCol, isDtCol: isDtCol, sw: sw, rowIx: rowIx, setUnits: setUnits, unitsOf: unitsOf, gateTab: gateTab, gateProp: gateProp, colorRules: colorRules, condRules: condRules, colorRun: colorRun, makeMarks: makeMarks, freshMarks: freshMarks, renderChecks: renderChecks, openRule: openRule, ruleFrom: ruleFrom, MK_IC: MK_IC, MK_NM: MK_NM, isMasterCand: isMasterCand, syncCompare: syncCompare, vcRun: vcRun, masterRun: masterRun, sejRun: sejRun, ikRun: ikRun, bookSheet: bookSheet, cell: cell, colIdx: colIdx, normNum: normNum, normDt: normDt, serialToDt: serialToDt, H: H, colIx: colIx, applyProp: applyProp, findItem: findItem };
   };
 })(typeof window !== "undefined" ? window : globalThis);
 /* CK:CORE:END */
@@ -5190,7 +5378,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         gateView: false,     // gate_stage_typ1 にゲート名を併記
         parkingCheck: false, // 席種エリアコード6桁目P ⇔ 駐車券フラグ1 の検査
         seatColorCheck: false, // 表示カラーコードを席種ごとの色の表と照らす（判定は seatcolor.js）
-        northSouthCheck: false, // もてぎの南・北の行の備考・ゲート番号・色を同じ色で塗って照らす
+        northSouthCheck: false, // 条件の色分け（もし〜なら、この色）
         singleDayCheck: false, // 単日入場フラグ（複数日有効の駐車券・引換券は1、1日だけ有効なら不要）
         kanaCheck: false,    // 全角カタカナ検出（半角カナ必須フィールド用）
         boxCheck: false,     // 区画席（（〇名）席種）の設定検査
@@ -5273,7 +5461,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
       // 検品トグル各項目のラベルと、統合ボタンが束ねている項目一覧（ドロップダウンUIと共有）
       const INSPECT_FLAG_LABELS = {
         colorView: "カラー表示", gateView: "ゲート表示", parkingCheck: "駐車券検査", singleDayCheck: "単日入場検査",
-        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換", seatColorCheck: "席種カラー照合", northSouthCheck: "南北の色分け（もてぎ）",
+        boxCheck: "区画席検査", kanaCheck: "カナ検査", bikoHtmlCheck: "備考HTML変換", seatColorCheck: "席種カラー照合", northSouthCheck: "条件の色分け",
         sejWordLenCheck: "Word文字数チェック(50字超)",
       };
       const INSPECT_GROUPS = {
@@ -5561,9 +5749,7 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
           if (why) return why;
         }
         if (key === "northSouthCheck") {
-          if (!_hasHeader("nte") || !_hasHeader("gate_stage_typ1") || !_hasHeader("disp_color_cd")) {
-            return "対象列(備考/ゲート用公演種別/表示カラーコード)がありません";
-          }
+          if (!_hasHeader("seat_type_area_cd")) return `席種エリアコード列がありません`;
         }
         if (key === "bikoHtmlCheck") {
           // 席種エリアマスタ等の自データnte列をHTML表示する機能。SEJのword列は sejWordLenCheck（文字数）が担当
@@ -12577,12 +12763,10 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
         const _ck = window.ChecksUI ? window.ChecksUI.marks() : null; // チェック表示の印
         const _sc = state.seatColorCheck && window.SeatColorUI ? window.SeatColorUI.prepare() : null; // 席種カラー照合
         const colorColIdx = state.colorView ? _hIdx("disp_color_cd") : -1;
-        // 南北の色分け（もてぎ）: 対象の列と、色の決まり（番号ごとの色）を1度だけ用意
+        // 条件の色分け: 見出しを日本語の名前にそろえて、決まりを1度だけ用意
         let ns = null, nsRow = null, nsRowIdx = -1;
-        if (state.northSouthCheck && window.GateCheck) {
-          ns = { code: _hIdx("seat_type_area_cd"), nm: _hIdx("seat_type_area_disp_nm"), nm2: _hIdx("seat_type_area_control_nm"), grp: _hIdx("grp_nm"), park: _hIdx("parking_ticket_flg"), color: _hIdx("disp_color_cd"), memo: _hIdx("nte"), gate: _hIdx("gate_stage_typ1"), colors: null };
-          if (ns.memo === -1 || ns.gate === -1 || ns.color === -1) ns = null;
-          else if (window.ChecksUI && window.SeatColor) ns.colors = window.SeatColor.gateRules(window.ChecksUI.CK.colorRules(), "mp");
+        if (state.northSouthCheck && window.GateCheck && window.ChecksUI) {
+          ns = { p: window.GateCheck.prepare(state.headers.map((h) => DEFAULT_HEADER_DICT[hdrKey(h)] || h), window.ChecksUI.CK.condRules()), color: _hIdx("disp_color_cd") };
         }
         const nteColIdx = state.bikoHtmlCheck ? _hIdx("nte") : -1;
         const gateColIdx = state.gateView ? _hIdx("gate_stage_typ1") : -1;
@@ -12797,27 +12981,28 @@ window.DEMO_DATA = {"price": "席種エリアコード\t席種エリア名\t会�
               const cs = smColorStyle(cellVal);
               if (cs) extraStyle += `background-color:#${cs.hex};color:${cs.fg};`;
             }
-            // 南北の色分け（もてぎ）: 備考・番号・色をそれぞれが指す色で塗り、合わない所に印
-            if (ns && (j === ns.memo || j === ns.gate || j === ns.color)) {
-              if (nsRowIdx !== i) {
-                const at = (k) => (k === -1 ? "" : row[k]);
-                nsRowIdx = i;
-                nsRow = window.GateCheck.northSouth({ code: at(ns.code), nm: `${at(ns.nm)} ${at(ns.nm2)}`, grp: at(ns.grp), park: at(ns.park), color: at(ns.color), memo: at(ns.memo), gate: at(ns.gate) }, ns.colors);
-              }
-              if (nsRow) {
-                const fill = j === ns.memo ? nsRow.memoColor : j === ns.gate ? nsRow.gateColor : cellVal;
+            // 条件の色分け: 条件に合う行の列を塗り、正しい値と違う所に ✗。カラーコードの列は自分の値の色で塗る
+            if (ns) {
+              if (nsRowIdx !== i) { nsRowIdx = i; nsRow = window.GateCheck.paint(ns.p, row); }
+              const c = nsRow && nsRow[j];
+              if (c) {
+                const own = j === ns.color && c.want.length > 0; const fill = own ? cellVal : c.bad ? "" : c.color;
                 const cs = fill ? smColorStyle(fill) : null;
-                // 検索の当たり表示は消さない。備考は長い文なので左の帯とうすい色、番号と色の列はそのままの色
+                // 検索の当たり表示は消さない。長い文は左の帯とうすい色
                 if (cs && !cls.includes("search-hit")) {
                   cls.push("ns-fill");
-                  if (j === ns.memo) extraStyle += `background:linear-gradient(90deg,#${cs.hex} 0 8px,#${cs.hex}40 8px) !important;color:#171717;padding-left:12px;`;
+                  if (c.whole) extraStyle += `background:#${cs.hex}40 !important;color:#171717;`;
+                  else if (!own && String(cellVal).length > 12) extraStyle += `background:linear-gradient(90deg,#${cs.hex} 0 8px,#${cs.hex}40 8px) !important;color:#171717;padding-left:12px;`;
                   else extraStyle += `background-color:#${cs.hex} !important;color:${cs.fg};`;
                 }
-                const tag = (kind, text, title) => `<br><span class="sc-note ns ${kind}" title="${escHtml(title)}">${escHtml(text)}</span>`;
-                if (j === ns.memo && nsRow.memoNote) displayVal += tag("ng", "✗ " + nsRow.memoNote.replace(/^.*?・/, ""), nsRow.memoNote);
-                else if (j === ns.gate && nsRow.gateNote) displayVal += tag("ng", "✗" + (nsRow.dir || ""), nsRow.gateNote);
-                else if (j === ns.color && nsRow.colorNote && !(_sc && _sc.map.get(i)?.kind === "ng")) displayVal += tag("ng", "✗ " + nsRow.colorNote.replace("色は", ""), nsRow.colorNote);
-                else if (j === ns.gate && nsRow.ok) displayVal += tag("ok", "✓", nsRow.ok);
+                const tag = (kind, text) => `<br><span class="sc-note ns ${kind}" title="${escHtml(c.name)}">${escHtml(text)}</span>`;
+                if (c.bad && !(j === ns.color && _sc && _sc.map.get(i)?.kind === "ng")) displayVal += tag("ng", "✗ " + c.want[0]);
+                else if (!c.bad && c.want.length) {
+                  // ✓ はその決まりで照らす最初の列に1つ。どれか違えば出さない
+                  const same = Object.keys(nsRow).filter((k) => nsRow[k].n === c.n && nsRow[k].want.length);
+                  const first = same.includes(String(ns.p.gate)) ? String(ns.p.gate) : same[0];
+                  if (String(j) === first && !same.some((k) => nsRow[k].bad)) displayVal += tag("ok", "✓");
+                }
               }
             }
             // 席種カラー照合: 表の色と違う（✗）／決まりがまだ無い（未反映）
@@ -23982,7 +24167,7 @@ ${findings.length
     sheet: function (X, wb, n) { var x = n === "01_料金表マスター" ? CK.bookSheet(X, wb, n, ["グループ名", "券種コード"]) : null; if (!x || !x.rows.length) return null; var q = function (v) { return String(v == null ? "" : v).replace(/[\t\r\n]+/g, " "); }; return [x.headers].concat(x.rows).map(function (r) { return r.map(q).join("\t"); }).join("\n"); }
   };
   // 席種エリアマスタチェックの「席種カラー照合」（表への注記）
-  var cc = null; function crun() { var t = T(); if (!t) return null; if (cc && cc.t === t && cc.v === _dataVersion && cc.r === S.rules && same(cc.k, key())) return cc.o; var o = CK.colorRun(t); if (o) { o.map = new Map(); o.items.forEach(function (x) { o.map.set(x.ri, x); }); } cc = { t: t, v: _dataVersion, r: S.rules, k: key(), o: o }; return o; }
+  var cc = null; function crun() { var t = T(); if (!t) return null; if (cc && cc.t === t && cc.v === _dataVersion && cc.r === S.rules && cc.x === S.cond && same(cc.k, key())) return cc.o; var o = CK.colorRun(t); if (o) { o.map = new Map(); o.items.forEach(function (x) { o.map.set(x.ri, x); }); } cc = { t: t, v: _dataVersion, r: S.rules, x: S.cond, k: key(), o: o }; return o; }
   window.SeatColorUI = {
     prepare: function () { var o = crun(); return o ? { col: o.C.color, map: o.map } : null; },
     note: function (cls, html, x) { if (x.kind === "ng") { cls.push("cell-ng"); return html + '<br><span class="sc-note ng" title="' + esc(x.why) + '">✗ ' + esc(x.want) + "</span>"; } return html + '<br><span class="sc-note" title="' + esc(x.why) + '">？ 未反映</span>'; },
@@ -23991,6 +24176,7 @@ ${findings.length
   };
   $id("btn-seat-color").addEventListener("click", function () { act("colors"); });
   $id("btn-apps").addEventListener("click", function () { act("apps"); });
+  $id("btn-cond-rules").addEventListener("click", function () { document.querySelectorAll(".rb-dropdown").forEach(function (d) { d.classList.remove("open"); }); $id("caret-seatmaster-check").setAttribute("aria-expanded", "false"); act("conds"); });
   if (state.tabs.length) tab();
 })();
 /* CK:UI:END */
